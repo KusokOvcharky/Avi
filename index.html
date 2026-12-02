@@ -1,0 +1,3157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Ави" />
+<meta name="theme-color" content="#e57a35" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<title>Ави</title>
+<style>
+  :root {
+    --bg: #141418;
+    --bg-soft: #1b1b22;
+    --card: #1d1d24;
+    --card-hi: #24242e;
+    --border: #30303b;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #e57a35;
+    --accent-soft: rgba(229, 122, 53, 0.16);
+    --pink: #f472b6;
+    --pink-soft: rgba(244, 114, 182, 0.16);
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  button, input, textarea {
+    font: inherit;
+    color: var(--text);
+  }
+  button {
+    border: 1px solid var(--border);
+    background: var(--card-hi);
+    border-radius: 12px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+  button.primary {
+    background: linear-gradient(135deg, #e57a35, #f59e0b);
+    color: #141418;
+    font-weight: 700;
+    border: none;
+  }
+  button.love-cta {
+    background: linear-gradient(135deg, #db2777, #f472b6);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    padding: 13px 12px;
+    border-radius: 16px;
+    width: 100%;
+    box-shadow: 0 8px 24px rgba(244, 114, 182, 0.25);
+  }
+  button.jar-cta {
+    background: linear-gradient(135deg, #9333ea, #ec4899);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    padding: 13px 12px;
+    border-radius: 16px;
+    width: 100%;
+    box-shadow: 0 8px 24px rgba(192, 132, 252, 0.22);
+  }
+  .fox-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    width: 100%;
+  }
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    background: #121216;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    outline: none;
+  }
+  input:focus {
+    border-color: var(--accent);
+  }
+  .hidden { display: none !important; }
+
+  /* App shell sized for iPhone 13 (390x844) and responsive */
+  .shell {
+    width: 100%;
+    max-width: 440px;
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    padding-top: var(--safe-top);
+  }
+
+  /* Pairing View */
+  .pairing-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .pair-title {
+    margin: 0 0 6px 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Top header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 8px 14px;
+    border-bottom: 1px solid rgba(48, 48, 59, 0.7);
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .brand-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .status-pill {
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #23232c;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .status-pill.on {
+    background: rgba(74, 222, 128, 0.12);
+    color: var(--ok);
+    border-color: rgba(74, 222, 128, 0.35);
+  }
+  .status-pill.warn {
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--warn);
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+
+  /* Main scrollable pane */
+  .pages {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .page {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 14px 18px 14px;
+    display: none;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .page.active {
+    display: flex;
+  }
+
+  /* Tab 1: Fox */
+  .countdown-card {
+    background: linear-gradient(145deg, #1f1b24, #1a1820);
+    border: 1px solid rgba(229, 122, 53, 0.35);
+    border-radius: 16px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cd-label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cd-date {
+    font-size: 11.5px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cd-timer {
+    font-variant-numeric: tabular-nums;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    text-align: right;
+  }
+  .stage-card {
+    background: radial-gradient(circle at 50% 42%, #241f29 0%, #16161c 78%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 8px 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .speech-bubble {
+    min-height: 38px;
+    max-width: 94%;
+    background: rgba(29, 29, 38, 0.94);
+    border: 1px solid rgba(229, 122, 53, 0.45);
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    text-align: center;
+    color: #f4f4f5;
+    margin-bottom: 6px;
+  }
+  #petCanvas {
+    width: 336px;
+    max-width: 100%;
+    height: 180px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .care-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .care-btn {
+    font-size: 13px;
+    padding: 9px 6px;
+    border-radius: 12px;
+    background: #22222c;
+    text-align: center;
+  }
+
+  /* Tab 2: Chat */
+  .chat-log {
+    flex: 1;
+    min-height: 240px;
+    background: #111116;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bubble-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 86%;
+  }
+  .bubble-row.me {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+  .bubble-row.them {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+  .bubble-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0 4px 3px 4px;
+  }
+  .bubble {
+    padding: 9px 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .bubble-row.me .bubble {
+    background: #3a231c;
+    border: 1px solid rgba(229, 122, 53, 0.45);
+  }
+  .bubble-row.them .bubble {
+    background: #21212b;
+    border: 1px solid var(--border);
+  }
+  .bubble-row.love .bubble {
+    background: #321b29;
+    border: 1px solid rgba(244, 114, 182, 0.45);
+  }
+  .quick-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .chip {
+    flex-shrink: 0;
+    font-size: 12.5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #23232d;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Tab 3: Drawing */
+  .draw-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+  }
+  #drawCanvas {
+    width: 320px;
+    height: 260px;
+    max-width: 100%;
+    background: #111116;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    touch-action: none;
+  }
+  .palette-row {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    padding: 0;
+  }
+  .swatch.active {
+    border-color: #fff;
+    transform: scale(1.12);
+  }
+  .size-btn {
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+  .size-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  #mishaPreviewCanvas {
+    width: 100%;
+    max-width: 320px;
+    height: 200px;
+    background: #111116;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  /* Tab 4: Music */
+  .audio-box {
+    background: #181820;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  audio {
+    width: 100%;
+    height: 36px;
+  }
+  .track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .track-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 9px;
+  }
+  .track-art {
+    width: 48px;
+    height: 48px;
+    border-radius: 9px;
+    object-fit: cover;
+    background: #272732;
+    flex-shrink: 0;
+  }
+  .track-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .track-title {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track-artist {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  .mini-btn {
+    padding: 6px 9px;
+    font-size: 12px;
+    border-radius: 9px;
+    text-decoration: none;
+    color: var(--text);
+    background: #262632;
+    border: 1px solid var(--border);
+  }
+  .mini-btn.apple {
+    background: rgba(244, 114, 182, 0.14);
+    border-color: rgba(244, 114, 182, 0.4);
+    color: #fbcfe8;
+  }
+
+  /* Bottom navigation bar */
+  .tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 6px 8px calc(8px + var(--safe-bottom)) 8px;
+    background: #17171e;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tab-btn .ico {
+    font-size: 18px;
+    line-height: 1.1;
+  }
+  .tab-btn.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* Overlays */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 12, 16, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    gap: 14px;
+  }
+  .kiss-heart {
+    font-size: 74px;
+    animation: pulse 1.1s infinite ease-in-out;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+  }
+  #lickCanvas {
+    width: 300px;
+    max-width: 100%;
+    height: 320px;
+    border-radius: 20px;
+    border: 1px solid rgba(244, 114, 182, 0.4);
+    background: radial-gradient(circle at 50% 62%, #241b29 0%, #14141c 82%);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .toast {
+    position: fixed;
+    top: calc(14px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%);
+    background: #252530;
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    z-index: 80;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+
+  /* Love Jar Modal */
+  .jar-modal {
+    width: 100%;
+    max-width: 360px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    background: linear-gradient(160deg, #1f1b28, #16161d);
+    border: 1px solid rgba(244, 114, 182, 0.35);
+  }
+  .jar-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+  }
+  #jarPixelCanvas {
+    width: 132px;
+    height: 140px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+    transition: transform 0.14s ease;
+  }
+  #jarPixelCanvas:active {
+    transform: scale(0.95) rotate(-2deg);
+  }
+  .jar-note-card {
+    background: #14141b;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--pink);
+    border-radius: 14px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .jar-note-text {
+    font-size: 15px;
+    line-height: 1.45;
+    color: #f4f4f5;
+  }
+  .jar-note-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .jar-fav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .jar-fav-item {
+    background: #14141b;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--pink);
+    border-radius: 11px;
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.38;
+  }
+
+  /* Crocodile Mini-Game Panel */
+  .croc-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: linear-gradient(150deg, #1b2220, #1a1b24);
+    border-color: rgba(74, 222, 128, 0.35);
+  }
+  .croc-score {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #86efac;
+    background: rgba(74, 222, 128, 0.12);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .croc-word-box {
+    background: #12151a;
+    border: 1px dashed rgba(74, 222, 128, 0.45);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .croc-mask {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #fde68a;
+  }
+  #crocPreviewCanvas {
+    width: 100%;
+    max-width: 290px;
+    height: 156px;
+    background: #111116;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    align-self: center;
+  }
+  .croc-hearts-burst {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    overflow: hidden;
+  }
+  .croc-heart-float {
+    position: absolute;
+    font-size: 24px;
+    animation: crocFloat 2.1s ease-out forwards;
+  }
+  @keyframes crocFloat {
+    0% { transform: translateY(0) scale(0.8); opacity: 1; }
+    100% { transform: translateY(-220px) scale(1.35); opacity: 0; }
+  }
+
+  /* Birthday Celebration Overlay */
+  #bdayConfettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 61;
+  }
+  .bday-card {
+    position: relative;
+    z-index: 62;
+    width: 100%;
+    max-width: 360px;
+    background: linear-gradient(155deg, #251b2f, #1a1822 62%, #291f17);
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    border-radius: 20px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+  }
+  #bdayCakeCanvas {
+    width: 160px;
+    height: 140px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Pairing Screen -->
+  <div id="pairing-view" class="pairing-wrap hidden">
+    <div class="card">
+      <h1 class="pair-title">Привет, Амалия!</h1>
+      <p class="muted">
+        Чтобы подключить карманную лисичку Ави, открой ссылку-приглашение от Миши
+        или введи код комнаты и секретный ключ вручную.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+        <input id="pair-room" type="text" placeholder="Код комнаты" autocomplete="off" />
+        <input id="pair-secret" type="password" placeholder="Секретный ключ" autocomplete="off" />
+        <details>
+          <summary class="muted" style="cursor:pointer;">Дополнительно (сервер)</summary>
+          <div style="margin-top:8px;">
+            <input id="pair-server" type="text" placeholder="wss://broker.emqx.io:8084/mqtt" />
+          </div>
+        </details>
+        <button id="pair-save-btn" class="primary">Подключить Ави</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app-view" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Ави</span>
+      </div>
+      <button id="conn-pill" class="status-pill" type="button">Подключение...</button>
+    </header>
+
+    <main class="pages">
+      <!-- Tab 1: Лисичка -->
+      <section id="tab-fox" class="page active">
+        <div class="countdown-card">
+          <div>
+            <div class="cd-label">До вашей встречи</div>
+            <div class="cd-date">29.12.2026 • 11:22 МСК</div>
+          </div>
+          <div id="countdown-val" class="cd-timer">--д --:--:--</div>
+        </div>
+
+        <div class="stage-card">
+          <div id="fox-bubble" class="speech-bubble">Привет, Малек! Погладь меня по шёрстке~</div>
+          <canvas id="petCanvas" width="336" height="180"></canvas>
+          <div class="care-row">
+            <button class="care-btn" id="btn-pet">Погладить</button>
+            <button class="care-btn" id="btn-cinnabon">Синнабон</button>
+            <button class="care-btn" id="btn-milk">Молочко</button>
+          </div>
+        </div>
+
+        <div class="fox-cta-row">
+          <button id="miss-you-btn" class="love-cta">Скучаю по Мише</button>
+          <button id="love-jar-btn" class="jar-cta">Баночка любви</button>
+        </div>
+      </section>
+
+      <!-- Tab 2: Чат -->
+      <section id="tab-chat" class="page">
+        <div id="chat-log" class="chat-log"></div>
+        <div class="quick-chips">
+          <button class="chip" data-quick="Люблю тебя!">Люблю тебя</button>
+          <button class="chip" data-quick="Скучаю по тебе~">Скучаю</button>
+          <button class="chip" data-quick="Обнимаю крепко!">Обнимаю</button>
+          <button class="chip" data-quick="Скоро увидимся!">Скоро увидимся</button>
+        </div>
+        <div class="row">
+          <input id="chat-input" type="text" placeholder="Написать Мише..." />
+          <button id="chat-send-btn" class="primary">Отправить</button>
+        </div>
+      </section>
+
+      <!-- Tab 3: Рисунок -->
+      <section id="tab-draw" class="page">
+        <div id="croc-card" class="card croc-card">
+          <div class="row" style="justify-content:space-between;">
+            <strong style="font-size:14.5px;">Крокодил</strong>
+            <span id="croc-score" class="croc-score">Амалия 0 : 0 Миша</span>
+          </div>
+          <div id="croc-status" class="muted">Вытяни слово и рисуй или отгадывай рисунки Миши!</div>
+          <div id="croc-word-box" class="croc-word-box hidden">
+            <div id="croc-role-line" style="font-size:13px;font-weight:700;color:#86efac;"></div>
+            <div id="croc-mask-line" class="croc-mask"></div>
+          </div>
+          <div id="croc-misha-box" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+            <canvas id="crocPreviewCanvas" width="290" height="156"></canvas>
+            <div class="row">
+              <input id="croc-guess-input" type="text" placeholder="Угадать слово..." autocomplete="off" />
+              <button id="croc-guess-btn" class="primary" type="button">Угадать</button>
+            </div>
+          </div>
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+            <button id="croc-pick-btn" class="mini-btn" type="button" style="border-color:rgba(74,222,128,0.45);color:#bbf7d0;">Загадать слово</button>
+            <button id="croc-new-word-btn" class="mini-btn hidden" type="button">Другое слово</button>
+          </div>
+        </div>
+
+        <div class="card draw-card">
+          <canvas id="drawCanvas" width="320" height="260"></canvas>
+          <div id="draw-palette" class="palette-row"></div>
+          <div class="row" style="width:100%;justify-content:space-between;">
+            <div class="row" style="gap:6px;">
+              <button class="size-btn active" data-size="3">Тонко</button>
+              <button class="size-btn" data-size="6">Средне</button>
+              <button class="size-btn" data-size="10">Толсто</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button id="draw-undo-btn" class="mini-btn">Отменить</button>
+              <button id="draw-clear-btn" class="mini-btn">Очистить</button>
+            </div>
+          </div>
+          <div class="row" style="width:100%;">
+            <input id="draw-caption" type="text" placeholder="Подпись к рисунку..." />
+            <button id="draw-send-btn" class="primary">Отправить</button>
+          </div>
+          <button id="croc-send-stroke-btn" class="mini-btn" type="button" style="width:100%;padding:9px 12px;border-color:rgba(74,222,128,0.45);color:#86efac;font-weight:600;">
+            Отправить как ход (Крокодил)
+          </button>
+        </div>
+
+        <div id="misha-last-draw-card" class="card draw-card hidden">
+          <div class="row" style="width:100%;justify-content:space-between;">
+            <strong style="font-size:14px;">Последний рисунок от Миши</strong>
+            <button id="replay-misha-draw-btn" class="mini-btn">Анимация</button>
+          </div>
+          <canvas id="mishaPreviewCanvas" width="320" height="200"></canvas>
+          <div id="misha-draw-caption" class="muted"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Музыка -->
+      <section id="tab-music" class="page">
+        <div class="audio-box">
+          <div id="now-playing-label" class="muted">Выбери трек для прослушивания</div>
+          <audio id="sharedAudio" controls playsinline></audio>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:9px;">
+          <div class="row">
+            <input id="music-query" type="text" placeholder="Поиск трека или исполнителя..." />
+            <button id="music-search-btn" class="primary">Найти</button>
+          </div>
+          <div id="search-results" class="track-list"></div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:9px;">
+          <div class="row" style="justify-content:space-between;">
+            <strong style="font-size:15px;">Наш общий плейлист</strong>
+            <span id="playlist-count" class="muted">0 треков</span>
+          </div>
+          <div id="shared-playlist" class="track-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" role="tablist">
+      <button class="tab-btn active" data-tab="fox" type="button">
+        <span class="ico">🦊</span><span>Лисичка</span>
+      </button>
+      <button class="tab-btn" data-tab="chat" type="button">
+        <span class="ico">💬</span><span>Чат</span>
+      </button>
+      <button class="tab-btn" data-tab="draw" type="button">
+        <span class="ico">🎨</span><span>Рисунок</span>
+      </button>
+      <button class="tab-btn" data-tab="music" type="button">
+        <span class="ico">🎵</span><span>Музыка</span>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- Kiss Overlay -->
+<div id="kissOverlay" class="overlay hidden">
+  <div class="kiss-heart">💋</div>
+  <div id="kissText" style="font-size:18px;font-weight:700;text-align:center;max-width:310px;">
+    Миша целует тебя прямо через экран!
+  </div>
+  <button id="kissCloseBtn" class="primary">Обнять в ответ</button>
+</div>
+
+<!-- Screen Lick Overlay -->
+<div id="lickOverlay" class="overlay hidden">
+  <canvas id="lickCanvas" width="300" height="320"></canvas>
+  <div id="lickText" style="font-size:18px;font-weight:700;text-align:center;max-width:310px;"></div>
+  <button id="lickCloseBtn" class="primary">Обнять в ответ</button>
+</div>
+
+<!-- Love Jar Overlay -->
+<div id="loveJarOverlay" class="overlay hidden">
+  <div class="card jar-modal">
+    <div class="row" style="justify-content:space-between;">
+      <strong style="font-size:17px;color:#fbcfe8;">Баночка любви</strong>
+      <button id="jarCloseBtn" class="mini-btn" type="button">✕</button>
+    </div>
+    <div class="row" style="justify-content:space-between;">
+      <span id="jarCountBadge" class="muted">35 записок</span>
+      <button id="jarFavFilterBtn" class="mini-btn" type="button">★ Избранное (0)</button>
+    </div>
+    <div id="jarMainView" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="jar-stage">
+        <canvas id="jarPixelCanvas" width="68" height="72" title="Нажми, чтобы вытянуть записку"></canvas>
+        <span class="muted" style="font-size:11.5px;">Нажми на баночку или кнопку ниже</span>
+      </div>
+      <div id="jarNoteCard" class="jar-note-card">
+        <div id="jarNoteText" class="jar-note-text">Вытяни свою первую записку из баночки~</div>
+        <div class="jar-note-meta">
+          <span id="jarNoteAuthor">От Миши</span>
+          <button id="jarFavToggleBtn" class="mini-btn" type="button">☆ В избранное</button>
+        </div>
+      </div>
+      <button id="jarPullBtn" class="love-cta" type="button">Вытянуть записку</button>
+    </div>
+    <div id="jarFavView" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+      <div id="jarFavList" class="jar-fav-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Drawing Replay Overlay -->
+<div id="drawOverlay" class="overlay hidden">
+  <div style="font-size:16px;font-weight:700;color:var(--accent);">Рисунок от Миши</div>
+  <canvas id="overlayDrawCanvas" width="320" height="260" style="background:#111116;border:1px solid var(--border);border-radius:16px;max-width:100%;"></canvas>
+  <div id="overlayDrawCaption" class="muted" style="font-size:14px;text-align:center;"></div>
+  <button id="overlayDrawCloseBtn" class="primary">Закрыть</button>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="overlay hidden">
+  <div class="card" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;">
+    <strong style="font-size:16px;">Подключение</strong>
+    <div id="pc-status-line" class="muted">ПК Ави: неизвестно</div>
+    <input id="set-room" type="text" placeholder="Код комнаты" />
+    <input id="set-secret" type="password" placeholder="Секретный ключ" />
+    <input id="set-server" type="text" placeholder="wss://broker.emqx.io:8084/mqtt" />
+    <div class="row" style="justify-content:flex-end;">
+      <button id="set-cancel-btn">Закрыть</button>
+      <button id="set-save-btn" class="primary">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Birthday Celebration Overlay -->
+<div id="bday-overlay" class="overlay hidden">
+  <canvas id="bdayConfettiCanvas"></canvas>
+  <div class="bday-card">
+    <div style="font-size:12px;font-weight:700;color:#fbbf24;letter-spacing:0.6px;">03.12.2026</div>
+    <div style="font-size:20px;font-weight:800;color:#fef3c7;">С Днём Рождения, Миша!</div>
+    <canvas id="bdayCakeCanvas" width="80" height="70"></canvas>
+    <div id="bdayMessageText" style="font-size:13.5px;line-height:1.45;color:#f4f4f5;">
+      03.12.2026 - твой день, Миша! Пусть сегодня на душе будет тепло, спокойно и радостно,
+      а до вашего 29.12 остаётся совсем чуть-чуть!
+    </div>
+    <div class="row" style="width:100%;justify-content:center;flex-wrap:wrap;">
+      <button id="bdayBlowBtn" class="primary" type="button">Задуть свечи</button>
+      <button id="bdayCloseBtn" type="button">Обнять Мишу</button>
+    </div>
+  </div>
+</div>
+
+<div id="crocHeartsLayer" class="croc-hearts-burst hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const SPRITES = {"size":48,"fox":{"palette":{"K":"#221411","k":"#3D211A","D":"#A83E15","d":"#7C2A0D","O":"#E46524","L":"#F78E40","H":"#FFB774","W":"#FFF4E4","S":"#E5D2BC","s":"#CBB299","E":"#1A1414","A":"#D97706","a":"#FBBF24","G":"#FFFFFF","P":"#F48FB1","p":"#FBCFE8","R":"#DC2626","r":"#991B1B","Z":"#EF4444","z":"#FCA5A5","Y":"#FACC15","y":"#CA8A04","C":"#38BDF8","c":"#BAE6FD","B":"#0284C7","M":"#334155","m":"#64748B","N":"#FB7185"},"frames":{"idle":[["................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOkEEkOOOOOkEkOHOK...........","...............KOOOOOEGEAOOOOOGEAOOOK...........","..............KLLOOOOEAEaOOOOOAEaOLLOKK.........",".....KKK......KLWOOOOOAaOOOOOOAaOOLLLOOKKK......","....KWWWK....KWWWSOOOOOOOOOOOOOOOOOLWWOKEK......","...KWWWWWK...KKWWWWWSSSSSSSSWWOOOOWWWWWWKK......","...KWWWWSK....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......","..KWWWWSSK.....KKSSWWWWWWWWWWWWWWWSSSSKK........","..KWWWSSOK.......KKSSWWWWWWWWWWWWSSKK...........","..KWSSOLOOK.......KRRRRRRRRRRRRRRKK.............","..KSOLLOOOK.....KKOORrrrrrrrrrRRRYYK............","...KOLHLOOOK..KKOOLLOOOWWWWWWOORYGYK............","...KOOLOOODK.KOOLLLHOOOWWWWWWWWRRyK.............","....KOOOODDKKOOLLOOOOOWWWWWWWWSOK...............","....KDOODDDOKOLLOOOOOOWWWWWWWSSOK...............",".....KDDDDOOOOLLOOOOOOWWWWWWSSDOK...............","......KDDDOOOOOOOOOOOOOWWWWSSDOOK...............",".......KdDDDOOOOOOOOOOOOWWSSDOOOK...............","........KKKKOOOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOkEEkOOOOOkEkOHOK...........","...............KOOOOOEGEAOOOOOGEAOOOK...........",".....KKK......KLLOOOOEAEaOOOOOAEaOLLOKK.........","....KWWWK.....KLWOOOOOAaOOOOOOAaOOLLLOOKKK......","...KWWWWWK...KWWWSOOOOOOOOOOOOOOOOOLWWOKEK......","...KWWWWSK...KKWWWWWSSSSSSSSWWOOOOWWWWWWKK......","..KWWWWSSK....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......","..KWWWSSOK.....KKSSWWWWWWWWWWWWWWWSSSSKK........","..KWSSOLOOK......KKSSWWWWWWWWWWWWSSKK...........","..KSOLLOOOK.......KRRRRRRRRRRRRRRKK.............","...KOLHLOOOK....KKOORrrrrrrrrrRRRYYK............","...KOOLOOODK..KKOOLLOOOWWWWWWOORYGYK............","....KOOOODDK.KOOLLLHOOOWWWWWWWWRRyK.............","....KDOODDDOKOOLLOOOOOWWWWWWWWSOK...............",".....KDDDDOOOOLLOOOOOOWWWWWWWSSOK...............","......KDDDOO.OLLOOOOOOWWWWWWSSDOK...............",".......KdDDD.OOOOOOOOOOWWWWSSDOOK...............","........KKKK.OOOOOOOOOOOWWSSDOOOK...............",".............OOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","..............................KK................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOkEEkOOOOOkEkOHOK...........","...............KOOOOOEGEAOOOOOGEAOOOK...........","..............KLLOOOOEAEaOOOOOAEaOLLOKK.........","....KKK.......KLWOOOOOAaOOOOOOAaOOLLLOOKKK......","...KWWWK.....KWWWSOOOOOOOOOOOOOOOOOLWWOKEK......","..KWWWWWK....KKWWWWWSSSSSSSSWWOOOOWWWWWWKK......","..KWWWWSK.....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......",".KWWWWSSK......KKSSWWWWWWWWWWWWWWWSSSSKK........",".KWWWSSOK........KKSSWWWWWWWWWWWWSSKK...........",".KWSSOLOOK........KRRRRRRRRRRRRRRKK.............",".KSOLLOOOK......KKOORrrrrrrrrrRRRYYK............","..KOLHLOOOK...KKOOLLOOOWWWWWWOORYGYK............","..KOOLOOODK..KOOLLLHOOOWWWWWWWWRRyK.............","...KOOOODDK..OOLLOOOOOWWWWWWWWSOK...............","...KDOODDDOK.OLLOOOOOOWWWWWWWSSOK...............","....KDDDDOOO.OLLOOOOOOWWWWWWSSDOK...............",".....KDDDOO..OOOOOOOOOOWWWWSSDOOK...............","......KdDDD..OOOOOOOOOOOWWSSDOOOK...............",".......KKKK..OOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOkEEkOOOOOkEkOHOK...........","...............KOOOOOEGEAOOOOOGEAOOOK...........","..............KLLOOOOEAEaOOOOOAEaOLLOKK.........","..............KLWOOOOOAaOOOOOOAaOOLLLOOKKK......",".....KKK.....KWWWSOOOOOOOOOOOOOOOOOLWWOKEK......","....KWWWK....KKWWWWWSSSSSSSSWWOOOOWWWWWWKK......","...KWWWWWK....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......","...KWWWWSK.....KKSSWWWWWWWWWWWWWWWSSSSKK........","..KWWWWSSK.......KKSSWWWWWWWWWWWWSSKK...........","..KWWWSSOK........KRRRRRRRRRRRRRRKK.............","..KWSSOLOOK.....KKOORrrrrrrrrrRRRYYK............","..KSOLLOOOK...KKOOLLOOOWWWWWWOORYGYK............","...KOLHLOOOK.KOOLLLHOOOWWWWWWWWRRyK.............","...KOOLOOODK.OOLLOOOOOWWWWWWWWSOK...............","....KOOOODDK.OLLOOOOOOWWWWWWWSSOK...............","....KDOODDDOKOLLOOOOOOWWWWWWSSDOK...............",".....KDDDDOOOOOOOOOOOOOWWWWSSDOOK...............","......KDDDOO.OOOOOOOOOOOWWSSDOOOK...............",".......KdDDD.OOOOOOOOOOOOODDOOOOK...............","........KKKK.KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"]],"happy":[["................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOOOOOOOOOOOOOOHOK...........","...............KOOOOOOKKOOOOOOOKOOOOK...........","..............KLLOOOOkOOkOOOOOkOkOLLOKK.........",".....KKK......KLWOOOOOOOOOOOOOOOOOLLLOOKKK......","....KWWWK....KWWWSOPPPOOOOOOOOOOOPPLWWOKEK......","...KWWWWWK...KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......","...KWWWWSK....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......","..KWWWWSSK.....KKSSWWWWWWWWWWWWWWWSSSSKK........","..KWWWSSOK.......KKSSWWWWWWWWWWWWSSKK...........","..KWSSOLOOK.......KRRRRRRRRRRRRRRKK.............","..KSOLLOOOK.....KKOORrrrrrrrrrRRRYYK............","...KOLHLOOOK..KKOOLLOOOWWWWWWOORYGYK............","...KOOLOOODK.KOOLLLHOOOWWWWWWWWRRyK.............","....KOOOODDKKOOLLOOOOOWWWWWWWWSOK...............","....KDOODDDOKOLLOOOOOOWWWWWWWSSOK...............",".....KDDDDOOOOLLOOOOOOWWWWWWSSDOK...............","......KDDDOOOOOOOOOOOOOWWWWSSDOOK...............",".......KdDDDOOOOOOOOOOOOWWSSDOOOK...............","........KKKKOOOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOOOOOOOOOOOOOOHOK...........","...............KOOOOOOKKOOOOOOOKOOOOK...........","....KKK.......KLLOOOOkOOkOOOOOkOkOLLOKK.........","...KWWWK......KLWOOOOOOOOOOOOOOOOOLLLOOKKK......","..KWWWWWK....KWWWSOPPPOOOOOOOOOOOPPLWWOKEK......","..KWWWWSK....KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......",".KWWWWSSK.....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......",".KWWWSSOK......KKSSWWWWWWWWWWWWWWWSSSSKK........",".KWSSOLOOK.......KKSSWWWWWWWWWWWWSSKK...........",".KSOLLOOOK........KRRRRRRRRRRRRRRKK.............","..KOLHLOOOK.....KKOORrrrrrrrrrRRRYYK............","..KOOLOOODK...KKOOLLOOOWWWWWWOORYGYK............","...KOOOODDK..KOOLLLHOOOWWWWWWWWRRyK.............","...KDOODDDOK.OOLLOOOOOWWWWWWWWSOK...............","....KDDDDOOO.OLLOOOOOOWWWWWWWSSOK...............",".....KDDDOO..OLLOOOOOOWWWWWWSSDOK...............","......KdDDD..OOOOOOOOOOWWWWSSDOOK...............",".......KKKK..OOOOOOOOOOOWWSSDOOOK...............",".............OOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOOOOOOOOOOOOOOHOK...........","...............KOOOOOOKKOOOOOOOKOOOOK...........",".....KKK......KLLOOOOkOOkOOOOOkOkOLLOKK.........","....KWWWK.....KLWOOOOOOOOOOOOOOOOOLLLOOKKK......","...KWWWWWK...KWWWSOPPPOOOOOOOOOOOPPLWWOKEK......","...KWWWWSK...KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......","..KWWWWSSK....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......","..KWWWSSOK.....KKSSWWWWWWWWWWWWWWWSSSSKK........","..KWSSOLOOK......KKSSWWWWWWWWWWWWSSKK...........","..KSOLLOOOK.......KRRRRRRRRRRRRRRKK.............","...KOLHLOOOK....KKOORrrrrrrrrrRRRYYK............","...KOOLOOODK..KKOOLLOOOWWWWWWOORYGYK............","....KOOOODDK.KOOLLLHOOOWWWWWWWWRRyK.............","....KDOODDDOKOOLLOOOOOWWWWWWWWSOK...............",".....KDDDDOOOOLLOOOOOOWWWWWWWSSOK...............","......KDDDOO.OLLOOOOOOWWWWWWSSDOK...............",".......KdDDD.OOOOOOOOOOWWWWSSDOOK...............","........KKKK.OOOOOOOOOOOWWSSDOOOK...............",".............OOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOOOOOOOOOOOOOOHOK...........","...............KOOOOOOKKOOOOOOOKOOOOK...........","..............KLLOOOOkOOkOOOOOkOkOLLOKK.........","..............KLWOOOOOOOOOOOOOOOOOLLLOOKKK......","....KKK......KWWWSOPPPOOOOOOOOOOOPPLWWOKEK......","...KWWWK.....KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......","..KWWWWWK.....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......","..KWWWWSK......KKSSWWWWWWWWWWWWWWWSSSSKK........",".KWWWWSSK........KKSSWWWWWWWWWWWWSSKK...........",".KWWWSSOK.........KRRRRRRRRRRRRRRKK.............",".KWSSOLOOK......KKOORrrrrrrrrrRRRYYK............",".KSOLLOOOK....KKOOLLOOOWWWWWWOORYGYK............","..KOLHLOOOK..KOOLLLHOOOWWWWWWWWRRyK.............","..KOOLOOODK..OOLLOOOOOWWWWWWWWSOK...............","...KOOOODDK..OLLOOOOOOWWWWWWWSSOK...............","...KDOODDDOK.OLLOOOOOOWWWWWWSSDOK...............","....KDDDDOOO.OOOOOOOOOOWWWWSSDOOK...............",".....KDDDOO..OOOOOOOOOOOWWSSDOOOK...............","......KdDDD..OOOOOOOOOOOOODDOOOOK...............",".......KKKK..KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................"]],"sleep":[["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................",".........................KKK........KKK.........","........................KpPKK......KpPKK........",".......................KLpPOOKKKKKKLpPOOK.......",".......................KOOLLHHHHHHLLOOOOK.......","......................KOOLHOOOOOOOOHLOOOOK......",".............KKKKKK...KOOHOOOOOOOOOOOOKOOOK.....","...........KKOOOOOOKKKKOOOKKkOOOOOkKKOOOOOKK....",".........KKOOLLHHHHHHHHLLOOOOOOOOOOOOOLOOOOKK...","........KOOLLHHHHHHHHHHHLPPOOOOOOOOOPWWWSOKEKK..",".......KOOLHOOOOOOOOOOOOOOORRRRRRRRYYWWWWWKKKK..","......KOOHOOOOOOOOODDDDDDOOORrrrrrrRyWWWWWWK....",".....KOOHOOOOOOODDDDDDDDOOOOOWWWWWWWWWWWWSSK....","....KWWWWWWWWSSDOOOOOOOOWWWWWWWWWWWWWWWWSSK.....","...KWWWWWWWWWWWSDOOOOOOOWWWWWWWWWWWWWWWSSK......","..KWWWWWWWWWWWWWSDOOOOOWWWWWWWWWWWWWWWSSK.......","..KWWWWWWWWWWWWWSSDDDDOOWWWWWWWWWWWWWSSK........","..KWWWWWWWWWWWWWSSSSSSSDWWWWWWWWWWWWSSK.........","...KWWWWWWWWSSSSSSKKSSSSSSSSSSSSSSSSKK..........","....KKKKKKKKKKKKKK..KKKKKKKKKKKKKKKK............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","...................................WWW..........","....................................W...........","...................................WWW..........","................................................","................................................",".........................KKK........KKK.........","........................KpPKK......KpPKK........",".......................KLpPOOKKKKKKLpPOOK.......",".......................KOOLLHHHHHHLLOOOOK.......","......................KOOLHOOOOOOOOHLOOOOK......",".............KKKKKK...KOOHOOOOOOOOOOOOKOOOK.....","...........KKOOOOOOKKKKOOOKKkOOOOOkKKOOOOOKK....",".........KKOOLLHHHHHHHHLLOOOOOOOOOOOOOLOOOOKK...","........KOOLLHHHHHHHHHHHLPPOOOOOOOOOPWWWSOKEKK..",".......KOOLHOOOOOOOOOOOOOOORRRRRRRRYYWWWWWKKKK..","......KOOHOOOOOOOOODDDDDDOOORrrrrrrRyWWWWWWK....",".....KOOHOOOOOOODDDDDDDDOOOOOWWWWWWWWWWWWSSK....","....KWWWWWWWWSSDOOOOOOOOWWWWWWWWWWWWWWWWSSK.....","...KWWWWWWWWWWWSDOOOOOOOWWWWWWWWWWWWWWWSSK......","..KWWWWWWWWWWWWWSDOOOOOWWWWWWWWWWWWWWWSSK.......","..KWWWWWWWWWWWWWSSDDDDOOWWWWWWWWWWWWWSSK........","..KWWWWWWWWWWWWWSSSSSSSDWWWWWWWWWWWWSSK.........","...KWWWWWWWWSSSSSSKKSSSSSSSSSSSSSSSSKK..........","....KKKKKKKKKKKKKK..KKKKKKKKKKKKKKKK............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................","................................................","................................................",".......................................WWWW.....",".........................................W......","........................................W.......",".......................................WWWW.....","...................................SSS..........","....................................S...........","...................................SSS..........","................................................","................................................","................................................",".........................KKK........KKK.........","........................KpPKK......KpPKK........",".......................KLpPOOKKKKKKLpPOOK.......",".......................KOOLLHHHHHHLLOOOOK.......","......................KOOLHOOOOOOOOHLOOOOK......",".............KKKKKK...KOOHOOOOOOOOOOOOKOOOK.....","...........KKOOOOOOKKKKOOOKKkOOOOOkKKOOOOOKK....",".........KKOOLLHHHHHHHHLLOOOOOOOOOOOOOLOOOOKK...","........KOOLLHHHHHHHHHHHLPPOOOOOOOOOPWWWSOKEKK..",".......KOOLHOOOOOOOOOOOOOOORRRRRRRRYYWWWWWKKKK..","......KOOHOOOOOOOOODDDDDDOOORrrrrrrRyWWWWWWK....",".....KOOHOOOOOOODDDDDDDDOOOOOWWWWWWWWWWWWSSK....","....KWWWWWWWWSSDOOOOOOOOWWWWWWWWWWWWWWWWSSK.....","...KWWWWWWWWWWWSDOOOOOOOWWWWWWWWWWWWWWWSSK......","..KWWWWWWWWWWWWWSDOOOOOWWWWWWWWWWWWWWWSSK.......","..KWWWWWWWWWWWWWSSDDDDOOWWWWWWWWWWWWWSSK........","..KWWWWWWWWWWWWWSSSSSSSDWWWWWWWWWWWWSSK.........","...KWWWWWWWWSSSSSSKKSSSSSSSSSSSSSSSSKK..........","....KKKKKKKKKKKKKK..KKKKKKKKKKKKKKKK............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"]],"music":[["................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOKMmmmMKPOOOOK.............",".................KOPOKMmKKKMMKOOOOK.............",".................KOOKMHHHHHHMKOOOOK.............","................KOOKMHHHHHHHHLLOOOOK............","................KOKMHHOOOOOOOOHLOOOK............","...............KMMKHOOOOOOOOOOOOLOOOK...........","..............KNmMKOOOOOOOOOOOOOOOHOK...........","..............KNNMKOOOKKOOOOOOOKOOOOK...........","..............KNNMKOOkOOkOOOOOkOkOLLOKK.........",".....KKK......KKMMKOOOOOOOOOOOOOOOLLLOOKKK......","....KWWWK....KWWKKOPPPOOOOOOOOOOOPPLWWOKEK......","...KWWWWWK...KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......","...KWWWWSK....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......","..KWWWWSSK.....KKSSWWWWWWWWWWWWWWWSSSSKK........","..KWWWSSOK.......KKSSWWWWWWWWWWWWSSKK...........","..KWSSOLOOK.......KRRRRRRRRRRRRRRKK.............","..KSOLLOOOK.....KKOORrrrrrrrrrRRRYYK............","...KOLHLOOOK..KKOOLLOOOWWWWWWOORYGYK............","...KOOLOOODK.KOOLLLHOOOWWWWWWWWRRyK.............","....KOOOODDKKOOLLOOOOOWWWWWWWWSOK...............","....KDOODDDOKOLLOOOOOOWWWWWWWSSOK...............",".....KDDDDOOOOLLOOOOOOWWWWWWSSDOK...............","......KDDDOOOOOOOOOOOOOWWWWSSDOOK...............",".......KdDDDOOOOOOOOOOOOWWSSDOOOK...............","........KKKKOOOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK...NNN........","..................KppOK....KLppOOK...N..........",".................KLpPOKMmmmMKPOOOOK..N..........",".................KOPOKMmKKKMMKOOOOKNNN..........",".................KOOKMHHHHHHMKOOOOKNN...........","................KOOKMHHHHHHHHLLOOOOK............","................KOKMHHOOOOOOOOHLOOOK............","...............KMMKHOOOOOOOOOOOOLOOOK...........","..............KNmMKOOOOOOOOOOOOOOOHOK...........","..............KNGMKOOOKKOOOOOOOKOOOOK...........","..............KNNMKOOkOOkOOOOOkOkOLLOKK.........","....KKK.......KKMMKOOOOOOOOOOOOOOOLLLOOKKK......","...KWWWK.....KWWKKOPPPOOOOOOOOOOOPPLWWOKEK......","..KWWWWWK....KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......","..KWWWWSK.....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......",".KWWWWSSK......KKSSWWWWWWWWWWWWWWWSSSSKK........",".KWWWSSOK........KKSSWWWWWWWWWWWWSSKK...........",".KWSSOLOOK........KRRRRRRRRRRRRRRKK.............",".KSOLLOOOK......KKOORrrrrrrrrrRRRYYK............","..KOLHLOOOK...KKOOLLOOOWWWWWWOORYGYK............","..KOOLOOODK..KOOLLLHOOOWWWWWWWWRRyK.............","...KOOOODDK..OOLLOOOOOWWWWWWWWSOK...............","...KDOODDDOK.OLLOOOOOOWWWWWWWSSOK...............","....KDDDDOOO.OLLOOOOOOWWWWWWSSDOK...............",".....KDDDOO..OOOOOOOOOOWWWWSSDOOK...............","......KdDDD..OOOOOOOOOOOWWSSDOOOK...............",".......KKKK..OOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................",".......................................CCC......",".............................KKK.......C........","...................KKK......KKpPK......C........","..................KKpPK.....KpPPOK...CCC........","..................KppOK....KLppOOK...CC.........",".................KLpPOKMmmmMKPOOOOK.............",".................KOPOKMmKKKMMKOOOOK.............",".................KOOKMHHHHHHMKOOOOK.............","................KOOKMHHHHHHHHLLOOOOK............","................KOKMHHOOOOOOOOHLOOOK............","...............KMMKHOOOOOOOOOOOOLOOOK...........","..............KNmMKOOOOOOOOOOOOOOOHOK...........","..............KNGMKOOOKKOOOOOOOKOOOOK...........",".....KKK......KNNMKOOkOOkOOOOOkOkOLLOKK.........","....KWWWK.....KKMMKOOOOOOOOOOOOOOOLLLOOKKK......","...KWWWWWK...KWWKKOPPPOOOOOOOOOOOPPLWWOKEK......","...KWWWWSK...KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......","..KWWWWSSK....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......","..KWWWSSOK.....KKSSWWWWWWWWWWWWWWWSSSSKK........","..KWSSOLOOK......KKSSWWWWWWWWWWWWSSKK...........","..KSOLLOOOK.......KRRRRRRRRRRRRRRKK.............","...KOLHLOOOK....KKOORrrrrrrrrrRRRYYK............","...KOOLOOODK..KKOOLLOOOWWWWWWOORYGYK............","....KOOOODDK.KOOLLLHOOOWWWWWWWWRRyK.............","....KDOODDDOKOOLLOOOOOWWWWWWWWSOK...............",".....KDDDDOOOOLLOOOOOOWWWWWWWSSOK...............","......KDDDOO.OLLOOOOOOWWWWWWSSDOK...............",".......KdDDD.OOOOOOOOOOWWWWSSDOOK...............","........KKKK.OOOOOOOOOOOWWSSDOOOK...............",".............OOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"]],"eat":[["................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOOOOOOOOOOOOOOHOK...........","...............KOOOOOOKKOOOOOOOKOOOOK...........","..............KLLOOOOkOOkOOOOOkOkOLLOKK.........",".....KKK......KLWOOOOOOOOOOOOOOOOOLLLOOKKK......","....KWWWK....KWWWSOPPPOOOOOOOOOOOPPLWWOKEK......","...KWWWWWK...KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......","...KWWWWSK....KKSWWWWWWWWWWWWWWWWWWWWWSWK.KKKK..","..KWWWWSSK.....KKSSWWWWWWWWWWWWWWWSSSSKK.KGWGYK.","..KWWWSSOK.......KKSSWWWWWWWWWWWWSSKK...KYyWyYK.","..KWSSOLOOK.......KRRRRRRRRRRRRRRKK.....KYyYYyK.","..KSOLLOOOK.....KKOORrrrrrrrrrRRRYYK.....KYyYK..","...KOLHLOOOK..KKOOLLOOOWWWWWWOORYGYK......KKK...","...KOOLOOODK.KOOLLLHOOOWWWWWWWWRRyK.............","....KOOOODDKKOOLLOOOOOWWWWWWWWSOK...............","....KDOODDDOKOLLOOOOOOWWWWWWWSSOK...............",".....KDDDDOOOOLLOOOOOOWWWWWWSSDOK...............","......KDDDOOOOOOOOOOOOOWWWWSSDOOK...............",".......KdDDDOOOOOOOOOOOOWWSSDOOOK...............","........KKKKOOOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................","..............................KKK...............","....................KKK......KKpPK..............","...................KKpPK.....KpPPOK.............","...................KppOK....KLppOOK.............","..................KLpPOOK...KLPOOOOK............","..................KOPOOOKKKKLOOOOOOK............","..................KOOLLHHHHHHLLOOOOK............",".................KOOLLHHHHHHHHLLOOOOK...........",".................KOOLHHOOOOOOOOHLOOOK...........","................KOOLHOOOOOOOOOOOOLOOOK..........","................KOOHOOkEEkOOOOOkEkOHOK..........","................KOOOOOEGEAOOOOOGEAOOOK..........","...............KLLOOOOEAEaOOOOOAEaOLLOKK........","......KKK......KLWOOOOOAaOOOOOOAaOOLLLOOKKK.....",".....KWWWK....KWWWSOOOOOOOOOOOOOOOOOLWWOKEK.....","....KWWWWWK...KKWWWWWSSSSSSSSWWOOOOWWWWWWKKKKK..","....KWWWWSK....KKSWWWWWWWWWWWWWWWWWWWWWSWKGWGYK.","...KWWWWSSK.....KKSSWWWWWWWWWWWWWWWSSSSKKYyWyYK.","...KWWWSSOK.......KKSSWWWWWWWWWWWWSSKK..KYyYYyK.","...KWSSOLOOK.......KRRRRRRRRRRRRRRKK.....KYyYK..","...KSOLLOOOK.....KKOORrrrrrrrrrRRRYYK.....KKK...","....KOLHLOOOK..KKOOLLOOOWWWWWWOORYGYK...........","....KOOLOOODK.KOOLLLHOOOWWWWWWWWRRyK............",".....KOOOODDKKOOLLOOOOOWWWWWWWWSOK..............",".....KDOODDDOKOLLOOOOOOWWWWWWWSSOK..............","......KDDDDOOOOLLOOOOOOWWWWWWSSDOK..............",".......KDDDOOOOOOOOOOOOOWWWWSSDOOK..............","........KdDDDOOOOOOOOOOOOWWSSDOOOK..............",".........KKKKOOOOOOOOOOOOOODDOOOOK..............","..............KDOODDDDDDDOOSOOOK................","...............KDOODKKdDKKDOOKDOK...............","................KOODK.KDK.KOOKDOK...............","................KODK..KDK.KODKDOK...............","................KDDK..KDK.KDDKDDK...............","................KkkK..KkK.KkkKkkK...............","................KkkK..KkK.KkkKkkK...............","................KKKKK.KKKKKKKKKKKK..............",".................KKK...KK..KKK.KKK..............","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOOOOOOOOOOOOOOHOK...........","...............KOOOOOOKKOOOOOOOKOOOOK...........","....KKK.......KLLOOOOkOOkOOOOOkOkOLLOKK.........","...KWWWK......KLWOOOOOOOOOOOOOOOOOLLLOOKKK......","..KWWWWWK....KWWWSOPPPOOOOOOOOOOOPPLWWOKEK......","..KWWWWSK....KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......",".KWWWWSSK.....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......",".KWWWSSOK......KKSSWWWWWWWWWWWWWWWSSSSKK..KKK...",".KWSSOLOOK.......KKSSWWWWWWWWWWWWSSKK....KGWYK..",".KSOLLOOOK........KRRRRRRRRRRRRRRKK....Y.KYyYK..","..KOLHLOOOK.....KKOORrrrrrrrrrRRRYYK....W.KKK...","..KOOLOOODK...KKOOLLOOOWWWWWWOORYGYK............","...KOOOODDK..KOOLLLHOOOWWWWWWWWRRyK.............","...KDOODDDOK.OOLLOOOOOWWWWWWWWSOK...............","....KDDDDOOO.OLLOOOOOOWWWWWWWSSOK...............",".....KDDDOO..OLLOOOOOOWWWWWWSSDOK...............","......KdDDD..OOOOOOOOOOWWWWSSDOOK...............",".......KKKK..OOOOOOOOOOOWWSSDOOOK...............",".............OOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOOOOOOOOOOOOOOHOK...........",".....KKK.......KOOOOOOKKOOOOOOOKOOOOK...........","....KWWWK.....KLLOOOOkOOkOOOOOkOkOLLOKK.........","...KWWWWWK....KLWOOOOOOOOOOOOOOOOOLLLOOKKK......","...KWWWWSK...KWWWSOPPPOOOOOOOOOOOPPLWWOKEK......","..KWWWWSSK...KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......","..KWWWSSOK....KKSWWWWWWWWWWWWWWWWWWWWWSWK.KKK...","..KWSSOLOOK....KKSSWWWWWWWWWWWWWWWSSSSKK.KGWYK..","..KSOLLOOOK......KKSSWWWWWWWWWWWWSSKK..Y.KYyYK..","...KOLHLOOOK......KRRRRRRRRRRRRRRKK.....W.KKK...","...KOOLOOODK....KKOORrrrrrrrrrRRRYYK............","....KOOOODDK..KKOOLLOOOWWWWWWOORYGYK............","....KDOODDDOKKOOLLLHOOOWWWWWWWWRRyK.............",".....KDDDDOOOOOLLOOOOOWWWWWWWWSOK...............","......KDDDOO.OLLOOOOOOWWWWWWWSSOK...............",".......KdDDD.OLLOOOOOOWWWWWWSSDOK...............","........KKKK.OOOOOOOOOOWWWWSSDOOK...............",".............OOOOOOOOOOOWWSSDOOOK...............",".............OOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................"]],"boop":[["................................................","................................................","................................................","................................................","............................KKK.................","..................KKK......KKpPK................",".................KKpPK.....KpPPOK...............",".................KppOK....KLppOOK...............","................KLpPOOK...KLPOOOOK..............","................KOPOOOKKKKLOOOOOOK..............","................KOOLLHHHHHHLLOOOOK..............","...............KOOLLHHHHHHHHLLOOOOK.............","...............KOOLHHOOOOOOOOHLOOOK.............","..............KOOLHOkEEkOOOOOkEkOOOK............","..............KOOHOOEGGEOOOOOGGEOHOK............","..............KOOOOOEGEAOOOOOGEAOOOK............",".............KLLOOOOEAaaOOOOOAaaOLLOKK..........","....KKK......KLWOOOOOkkOOOOOOkkOOLLLOOPpK.......","...KWWWK....KWWWSOOOOOOOOOOOOOOOOOLWWOPPK.......","..KWWWWWK...KKWWWWWSSSSSSSSWWOOOOWWWWWWKK.......","..KWWWWSK....KKSWWWWWWWWWWWWWWWWWWWWWSWK........",".KWWWWSSK.....KKSSWWWWWWWWWWWWWWWSSSSKK.........",".KWWWSSOK.......KKSSWWWWWWWWWWWWSSKK............",".KWSSOLOOK.......KRRRRRRRRRRRRRRKK..............",".KSOLLOOOK.....KKOORrrrrrrrrrRRRYYK.............","..KOLHLOOOK..KKOOLLOOOWWWWWWOORYGYK.............","..KOOLOOODK.KOOLLLHOOOWWWWWWWWRRyK..............","...KOOOODDKKOOLLOOOOOWWWWWWWWSOK................","...KDOODDDOKOLLOOOOOOWWWWWWWSSOK................","....KDDDDOOOOLLOOOOOOWWWWWWSSDOK................",".....KDDDOOOOOOOOOOOOOWWWWSSDOOK................","......KdDDDOOOOOOOOOOOOWWSSDOOOK................",".......KKKKOOOOOOOOOOOOOODDOOOOK................","............KDOODDDDDDDOOSOOOK..................",".............KDOODKKdDKKDOOKDOK.................","..............KOODK.KDK.KOOKDOK.................","..............KODK..KDK.KODKDOK.................","..............KDDK..KDK.KDDKDDK.................","..............KkkK..KkK.KkkKkkK.................","..............KkkK..KkK.KkkKkkK.................","..............KKKKK.KKKKKKKKKKKK................","...............KKK...KK..KKK.KKK................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................",".............................KKK................","...................KKK......KKpPK...............","..................KKpPK.....KpPPOK..............","..................KppOK....KLppOOK..............",".................KLpPOOK...KLPOOOOK.............",".................KOPOOOKKKKLOOOOOOK.............",".................KOOLLHHHHHHLLOOOOK.............","................KOOLLHHHHHHHHLLOOOOK............","................KOOLHHOOOOOOOOHLOOOK............","...............KOOLHOOOOOOOOOOOOLOOOK...........","...............KOOHOOOOOOOOOOOOOOOHOK...........","...............KOOOOOOKKOOOOOOOKOOOOK...........","....KKK.......KLLOOOOkOOkOOOOOkOkOLLOKK.........","...KWWWK......KLWOOOOOOOOOOOOOOOOOLLLOOKKK......","..KWWWWWK....KWWWSOPPPOOOOOOOOOOOPPLWWOKPP......","..KWWWWSK....KKWWWWWpPSSSSSSWWOOOOWWWWWWKK......",".KWWWWSSK.....KKSWWWWWWWWWWWWWWWWWWWWWSWK.......",".KWWWSSOK......KKSSWWWWWWWWWWWWWWWSSSSKK........",".KWSSOLOOK.......KKSSWWWWWWWWWWWWSSKK...........",".KSOLLOOOK........KRRRRRRRRRRRRRRKK.............","..KOLHLOOOK.....KKOORrrrrrrrrrRRRYYK............","..KOOLOOODK...KKOOLLOOOWWWWWWOORYGYK............","...KOOOODDK..KOOLLLHOOOWWWWWWWWRRyK.............","...KDOODDDOK.OOLLOOOOOWWWWWWWWSOK...............","....KDDDDOOO.OLLOOOOOOWWWWWWWSSOK...............",".....KDDDOO..OLLOOOOOOWWWWWWSSDOK...............","......KdDDD..OOOOOOOOOOWWWWSSDOOK...............",".......KKKK..OOOOOOOOOOOWWSSDOOOK...............",".............OOOOOOOOOOOOODDOOOOK...............",".............KDOODDDDDDDOOSOOOK.................","..............KDOODKKdDKKDOOKDOK................","...............KOODK.KDK.KOOKDOK................","...............KODK..KDK.KODKDOK................","...............KDDK..KDK.KDDKDDK................","...............KkkK..KkK.KkkKkkK................","...............KkkK..KkK.KkkKkkK................","...............KKKKK.KKKKKKKKKKKK...............","................KKK...KK..KKK.KKK...............","................................................","................................................","................................................","................................................","................................................","................................................"]]}},"companion":{"palette":{"K":"#1A1210","k":"#261A17","B":"#2F201C","b":"#442F28","H":"#63463B","T":"#DC8B42","t":"#B36828","L":"#F3AE6A","E":"#120E0E","G":"#FFFFFF","P":"#F472B6","p":"#FBCFE8","C":"#38BDF8","c":"#BAE6FD","D":"#0284C7","Y":"#FACC15","N":"#FB7185","g":"#FEF08A","W":"#FFF4E4"},"frames":{"idle":[["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbEGEBBGEKK........","......................KBKbHbBKbEEEbbEEBKKKK.....",".....................KBbKbbBBKBBEBbbbBBKEGKK....","......KK.............KBbKBbBkKTTTTTTbTLTKKK.....",".....KbHK............KBbKBBBkKTTTTTTTLTTKK......",".....KBbK...........KKBbKBBkKTTTTTTTTTtKK.......","......KBbK..........KBBbBKBkKTTTTTTKKKKK........",".......KBbK.........KBBBBKkkKDDDDDDTTK..........","........KBBKKKKKKKKKKKbBBBKKCCCCCCCDKK..........",".........KBbbHHHHHHHbbBBBBBDCCcCCCDbK...........","..........BBHbbbbbbbbBBBBBBKCCcCKTK.............",".........KbHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KKBBBtTTtBBBBBBBBBtTK................","...........KBBBKKtTKKKKKKtTKKBTK................","...........KBbBKKtTK....KtTKKTTK................","...........KTTtKKtTK....KtTKKLTK................","...........KLTTK.KTTK....KTTKLTK................","...........KLTTTKKKKK....KKKKLTTK...............","............KKKKK............KKKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbKKKBbbbbbBbBB..........","......................KbKbHbKBbEGEBBGEKK........","......................KKbHbBKBbEEEbbEEBKKKK.....","......KK.............KBKbbBBKBBBEBbbbBBKEGKK....",".....KbHK............KBKBbBkKBTTTTTTbTLTKKK.....",".....KBbK............KBKBBBkKTTTTTTTTLTTKK......","......KBbK..........KKBKBBkKTTTTTTTTTTtKK.......",".......KBbK.........KBBbKBkKTTTTTTTKKKKK........","........KBBK........KBBBKkkKTDDDDDDTTK..........",".........KBbKKKKKKKKKKbBBKKBCCCCCCCDKK..........","..........BBbHHHHHHHbbBBBBBDCCcCCCDbK...........","..........BBHbbbbbbbbBBBBBBKCCcCKTK.............",".........KbHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KKBBBtTTtBBBBBBBBBtTK................","...........KBBBKKtTKKKKKKtTKKBTK................","...........KBbBKKtTK....KtTKKTTK................","...........KTTtKKtTK....KtTKKLTK................","...........KLTTK.KTTK....KTTKLTK................","...........KLTTTKKKKK....KKKKLTTK...............","............KKKKK............KKKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbEGEBBGEKK........","......................KBKbHbBKbEEEbbEEBKKKK.....",".....KK..............KBbKbbBBKBBEBbbbBBKEGKK....","....KbHK.............KBbKBbBkKTTTTTTbTLTKKK.....","....KBbK.............KBbKBBBkKTTTTTTTLTTKK......",".....KBbK...........KKBbKBBkKTTTTTTTTTtKK.......","......KBbK..........KBBbBKBkKTTTTTTKKKKK........",".......KBBK.........KBBBBKkkKDDDDDDTTK..........","........KBbKKKKKKKKKKKbBBBKKCCCCCCCDKK..........",".........BBbbHHHHHHHbbBBBBBDCCcCCCDbK...........","..........BBHbbbbbbbbBBBBBBKCCcCKTK.............","..........bHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KKBBBtTTtBBBBBBBBBtTK................","...........KBBBBtTTBBBBBBtTTTTTK................","...........KBBBKKtTKKKKKKtTKKBTK................","...........KBbBKKtTK....KtTKKTTK................","...........KTTtKKtTK....KtTKKLTK................","...........KLTTK.KTTK....KTTKLTK................","...........KLTTTKKKKK....KKKKLTTK...............","............KKKKK............KKKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbEGEBBGEKK........","......................KBKbHbBKbEEEbbEEBKKKK.....",".....................KBbKbbBBKBBEBbbbBBKEGKK....",".....................KBbKBbBkKTTTTTTbTLTKKK.....","......KK.............KBbKBBBkKTTTTTTTLTTKK......",".....KbHK...........KKBbKBBkKTTTTTTTTTtKK.......",".....KBbK...........KBBbBKBkKTTTTTTKKKKK........","......KBbK..........KBBBBKkkKDDDDDDTTK..........",".......KBbKKKKKKKKKKKKbBBBKKCCCCCCCDKK..........","........KBBKbHHHHHHHbbBBBBBDCCcCCCDbK...........",".........KBbHbbbbbbbbBBBBBBKCCcCKTK.............",".........KBBbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KKBBBtTTtBBBBBBBBBtTK................","...........KBBBKKtTKKKKKKtTKKBTK................","...........KBbBKKtTK....KtTKKTTK................","...........KTTtKKtTK....KtTKKLTK................","...........KLTTK.KTTK....KTTKLTK................","...........KLTTTKKKKK....KKKKLTTK...............","............KKKKK............KKKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"]],"love":[["................................................","................................................","................................................","................................................","................................................","................................................","...............................P.P..............","..............................PpPPP.............","...............................PPP..............","................................P...............","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbBKBBBKBKK........","......................KBKbHbBKbKBKbKBKBKKKK.....",".....................KBbKbbBBKBBBBbbbBBKEGKK....","......KK.............KBbKBbBkKPPTTTPbTLTKKK.....",".....KbHK............KBbKBBBkKTTTTTTTLTTKK......",".....KBbK...........KKBbKBBkKTTTTTTTTTtKK.......","......KBbK..........KBBbBKBkKTTTTTTKKKKK........",".......KBbK.........KBBBBKkkKDDDDDDTTK..........","........KBBKKKKKKKKKKKbBBBKKCCCCCCCDKK..........",".........KBbbHHHHHHHbbBBBBBDCCcCCCDbK...........","..........BBHbbbbbbbbBBBBBBKCCcCKTK.............",".........KbHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KKBBBtTTtBBBBBBBBBtTK................","...........KBBBKKtTKKKKKKtTKKBTK................","...........KBbBKKtTK....KtTKKTTK................","...........KTTtKKtTK....KtTKKLTK................","...........KLTTK.KTTK....KTTKLTK................","...........KLTTTKKKKK....KKKKLTTK...............","............KKKKK............KKKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","..............................KK.KK.............",".............................KpPKPPK............",".............................KPPPPPK............","..............................KPPPK.............","...............................KPK..............","................................K...............","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbBKBBBKBKK........","......................KBKbHbBKbKBKbKBKBKKKK.....",".....KK..............KBbKbbBBKBBBBbbbBBKEGKK....","....KbHK.............KBbKBbBkKPPTTTPbTLTKKK.....","....KBbK.............KBbKBBBkKTTTTTTTLTTKK......",".....KBbK...........KKBbKBBkKTTTTTTTTTtKK.......","......KBbK..........KBBbBKBkKTTTTTTKKKKK........",".......KBBK.........KBBBBKkkKDDDDDDTTK..........","........KBbKKKKKKKKKKKbBBBKKCCCCCCCDKK..........",".........BBbbHHHHHHHbbBBBBBDCCcCCCDbK...........","..........BBHbbbbbbbbBBBBBBKCCcCKTK.............","..........bHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KKBBBtTTtBBBBBBBBBtTK................","...........KBBBKKtTKKKKKKtTKKBTK................","...........KBbBKKtTK....KtTKKTTK................","...........KTTtKKtTK....KtTKKLTK................","...........KLTTK.KTTK....KTTKLTK................","...........KLTTTKKKKK....KKKKLTTK...............","............KKKKK............KKKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","...............................KK.KK............","..............................KpPKPPK...........","..............................KPPPPPK.G.........","...............................KPPPK............","...........................G....KPK.............",".................................K..............","................................................","................................................","................................................","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbBKBBBKBKK........","......................KBKbHbBKbKBKbKBKBKKKK.....","......KK.............KBbKbbBBKBBBBbbbBBKEGKK....",".....KbHK............KBbKBbBkKPPTTTPbTLTKKK.....",".....KBbK............KBbKBBBkKTTTTTTTLTTKK......","......KBbK..........KKBbKBBkKTTTTTTTTTtKK.......",".......KBbK.........KBBbBKBkKTTTTTTKKKKK........","........KBBK........KBBBBKkkKDDDDDDTTK..........",".........KBbKKKKKKKKKKbBBBKKCCCCCCCDKK..........","..........BBbHHHHHHHbbBBBBBDCCcCCCDbK...........","..........BBHbbbbbbbbBBBBBBKCCcCKTK.............",".........KbHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KKBBBtTTtBBBBBBBBBtTK................","...........KBBBKKtTKKKKKKtTKKBTK................","...........KBbBKKtTK....KtTKKTTK................","...........KTTtKKtTK....KtTKKLTK................","...........KLTTK.KTTK....KTTKLTK................","...........KLTTTKKKKK....KKKKLTTK...............","............KKKKK............KKKK...............","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"]],"walk":[["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbEGEBBGEKK........","......................KBKbHbBKbEEEbbEEBKKKK.....",".....................KBbKbbBBKBBEBbbbBBKEGKK....","......KK.............KBbKBbBkKTTTTTTbTLTKKK.....",".....KbHK............KBbKBBBkKTTTTTTTLTTKK......",".....KBbK...........KKBbKBBkKTTTTTTTTTtKK.......","......KBbK..........KBBbBKBkKTTTTTTKKKKK........",".......KBbK.........KBBBBKkkKDDDDDDTTK..........","........KBBKKKKKKKKKKKbBBBKKCCCCCCCDKK..........",".........KBbbHHHHHHHbbBBBBBDCCcCCCDbK...........","..........BBHbbbbbbbbBBBBBBKCCcCKTK.............",".........KbHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KBBBBtttBBBBBBtTTTTKK................","...........KBBKKKKtTKKKKKtTTTTK.................","..........KTTK....KTK...KTTKKLTK................",".........KLTK.....KKK...KTTK.KLTK...............",".........KLTTK...........KKKK.KKKK..............","..........KKKK..................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbEGEBBGEKK........","......................KBKbHbBKbEEEbbEEBKKKK.....",".....................KBbKbbBBKBBEBbbbBBKEGKK....",".....KK..............KBbKBbBkKTTTTTTbTLTKKK.....","....KbHK.............KBbKBBBkKTTTTTTTLTTKK......","....KBbK............KKBbKBBkKTTTTTTTTTtKK.......",".....KBbK...........KBBbBKBkKTTTTTTKKKKK........","......KBbK..........KBBBBKkkKDDDDDDTTK..........",".......KBBKKKKKKKKKKKKbBBBKKCCCCCCCDKK..........","........KBbbbHHHHHHHbbBBBBBDCCcCCCDbK...........",".........BBBHbbbbbbbbBBBBBBKCCcCKTK.............","..........bHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KBBBBtttBBBBBBtTTTTKK................","...........KBBKKtTKKKKKKKKTTTTK.................","..........KTTK.KTTK......KLTKKTTK...............","..........KKKK.KTTK......KLTK.KKK...............","................KKKK.....KLTTK..................","..........................KKKK..................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbEGEBBGEKK........","......................KBKbHbBKbEEEbbEEBKKKK.....","......KK.............KBbKbbBBKBBEBbbbBBKEGKK....",".....KbHK............KBbKBbBkKTTTTTTbTLTKKK.....",".....KBbK............KBbKBBBkKTTTTTTTLTTKK......","......KBbK..........KKBbKBBkKTTTTTTTTTtKK.......",".......KBbK.........KBBbBKBkKTTTTTTKKKKK........","........KBBK........KBBBBKkkKDDDDDDTTK..........",".........KBbKKKKKKKKKKbBBBKKCCCCCCCDKK..........","..........BBbHHHHHHHbbBBBBBDCCcCCCDbK...........","..........BBHbbbbbbbbBBBBBBKCCcCKTK.............",".........KbHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KBBBBtttBBBBBBtTTTTKK................","..........KtTKTKKKKKKKKKKKTTTTK.................",".........KTTKKLTK........KLTKKTTK...............","........KTTK..KKKK.......KLTK.KKKK..............","........KKKK.............KLTTK..................","..........................KKKK..................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"],["................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","...........................KKKKKKK..............",".........................KKbHHHHHbKK............","........................KbHbbbbTLbbTB...........",".......................KbHKKKbbbbbBbBB..........","......................KbBKbHbKbEGEBBGEKK........","......................KBKbHbBKbEEEbbEEBKKKK.....",".....................KBbKbbBBKBBEBbbbBBKEGKK....",".....................KBbKBbBkKTTTTTTbTLTKKK.....",".....KK..............KBbKBBBkKTTTTTTTLTTKK......","....KbHK............KKBbKBBkKTTTTTTTTTtKK.......","....KBbK............KBBbBKBkKTTTTTTKKKKK........",".....KBbK...........KBBBBKkkKDDDDDDTTK..........","......KBbK.KKKKKKKKKKKbBBBKKCCCCCCCDKK..........",".......KBBKbbHHHHHHHbbBBBBBDCCcCCCDbK...........","........KBbBHbbbbbbbbBBBBBBKCCcCKTK.............",".........BBHbbbbBBBBBBBBBBBBKKKKTLTK............",".........KbbBBBBBBBBBBBBBBBBBBBTTLTK............",".........KBBBBBBBBBBBBBBBBBBBBBTTTTK............",".........KBBBBBBBBBBBBBBBBBBBBBBTTK.............",".........KkBBBBBBBBBBBBBBBBBBBBtTK..............","..........KkBBBBttttBBBBBBBBBBtTK...............","...........KBBBBtttBBBBBBtTTTTKK................","............KKBBKKKKKKKKKKtTTTK.................",".............KLTK........KTTKKLTK...............",".............KLTK........KTTK.KKK...............",".............KLTTK........KKKK..................","..............KKKK..............................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................","................................................"]]}}};
+const DEFAULT_LOVE_JAR_DATA = {"reasons":["За твою тёплую улыбку, от которой даже самый тяжёлый день на физмате сразу становится светлее.","За вечер 17 октября, когда ты первой доверилась мне и сделала нас по-настоящему счастливыми.","За то искреннее сообщение от 12 ноября: «Я тоже неимоверно счастлива, люблю тебя)», которое я храню в сердце.","За то, что ты мой главный лучик света в любую питерскую непогоду.","За твоё невероятное упорство в химии и биологии на пути к мечте стать лучшим стоматологом.","За наш смех на катках в CS2, даже когда раунд складывается совсем не по плану.","За твоё бесстрашие в Lethal Company, когда ты спасаешь команду и тащишь лут с луны.","За мечты о нашей встрече 29 декабря в Питере в 11:22, которую я жду каждую секунду.","За то, как уютно ты умеешь мечтать о тёплых синнабонах с кружкой молока вдвоём.","За твою нежную заботу и умение поддержать одним коротким, но самым нужным словом.","За твой звонкий смех в голосовых и кружочках, который хочется переслушивать перед сном.","За то, что с тобой легко оставаться собой и не нужно ничего притворяться.","За твою доброту к близким, друзьям и даже маленьким пушистым зверькам.","За наши вечерние пожелания доброй ночи и сладких снов, после которых спится спокойнее.","За твой острый юмор и то, как смешно ты иногда ворчишь на вонючего физмата.","За доверие, которым ты делишься со мной каждый день, несмотря на километры между нами.","За то, как мило ты стараешься на пробниках ЕГЭ и не сдаёшься перед сложными задачами.","За твой вкус в музыке и каждый трек, которым ты делишься для нашего общего плейлиста.","За твои глаза, в которых хочется утонуть уже на перроне Московского вокзала.","За те самые хризантемы 17 октября и то волнение, которое мы оба запомнили навсегда.","За твою искренность: с тобой даже простое «как прошёл день?» звучит по-особенному.","За то, как ты умеешь превратить обычный созвон в самый тёплый вечер недели.","За твою аккуратность и стремление делать всё на совесть - будущие пациенты будут в надёжных руках.","За то, что ты всегда находишь пару минут написать мне между уроками и подготовкой.","За твои милые щёчки и тёплые ладошки, которые так хочется поскорее согреть в своих руках.","За нашу общую историю, которая выросла из двух лет дружбы в самое светлое чувство.","За то, как ты радуешься маленьким сюрпризам и ценишь каждое внимание.","За твою внутреннюю силу: за хрупкостью прячется удивительно смелая и мудрая девушка.","За смешные истории про семью, день в школе и смешные мелочи, которыми ты делишься.","За то, что рядом с тобой хочется становиться лучше и придумывать для тебя маленькие чудеса.","За твоё умение чувствовать настроение с полуслова и вовремя обнять даже на расстоянии.","За уютные зимние планы: погулять по заснеженному Петербургу и никуда не спешить.","За то, что наши ночные разговоры заряжают теплом сильнее любого кофе.","За то, что ты просто есть в моей жизни - такая родная, живая и неповторимая.","За каждое твоё сообщение, после которого я ловлю себя на глупой счастливой улыбке."],"colors":["#F472B6","#FB923C","#C084FC","#38BDF8","#FACC15","#4ADE80"]};
+const CROCODILE_WORDS = [{"word":"синнабон","category":"Наше"},{"word":"молоко","category":"Наше"},{"word":"лисичка","category":"Наше"},{"word":"такса","category":"Наше"},{"word":"драники","category":"Наше"},{"word":"микроскоп","category":"Наше"},{"word":"зубная щётка","category":"Наше"},{"word":"поезд","category":"Наше"},{"word":"хризантема","category":"Наше"},{"word":"сердечко","category":"Наше"},{"word":"сердце","category":"Наше"},{"word":"плед","category":"Вещи"},{"word":"кружка","category":"Вещи"},{"word":"наушники","category":"Вещи"},{"word":"гитара","category":"Вещи"},{"word":"зонт","category":"Вещи"},{"word":"корона","category":"Вещи"},{"word":"книга","category":"Вещи"},{"word":"самолётик","category":"Вещи"},{"word":"рюкзак","category":"Вещи"},{"word":"свеча","category":"Вещи"},{"word":"очки","category":"Вещи"},{"word":"бантик","category":"Вещи"},{"word":"ключ","category":"Вещи"},{"word":"шарф","category":"Вещи"},{"word":"чашка","category":"Вещи"},{"word":"маяк","category":"Вещи"},{"word":"шарик","category":"Вещи"},{"word":"фотоаппарат","category":"Вещи"},{"word":"велосипед","category":"Вещи"},{"word":"корабль","category":"Вещи"},{"word":"замок","category":"Вещи"},{"word":"подарок","category":"Вещи"},{"word":"конверт","category":"Вещи"},{"word":"пицца","category":"Еда"},{"word":"мороженое","category":"Еда"},{"word":"яблоко","category":"Еда"},{"word":"конфета","category":"Еда"},{"word":"печенье","category":"Еда"},{"word":"кофе","category":"Еда"},{"word":"ананас","category":"Еда"},{"word":"арбуз","category":"Еда"},{"word":"клубника","category":"Еда"},{"word":"вишня","category":"Еда"},{"word":"лимон","category":"Еда"},{"word":"котик","category":"Животные"},{"word":"бабочка","category":"Животные"},{"word":"рыбка","category":"Животные"},{"word":"сова","category":"Животные"},{"word":"пингвин","category":"Животные"},{"word":"кит","category":"Животные"},{"word":"дельфин","category":"Животные"},{"word":"единорог","category":"Животные"},{"word":"снежинка","category":"Природа"},{"word":"кактус","category":"Природа"},{"word":"ёлочка","category":"Природа"},{"word":"снеговик","category":"Природа"},{"word":"молния","category":"Природа"},{"word":"луна","category":"Природа"},{"word":"радуга","category":"Природа"},{"word":"цветок","category":"Природа"},{"word":"облако","category":"Природа"},{"word":"костёр","category":"Природа"},{"word":"гриб","category":"Природа"},{"word":"звезда","category":"Природа"}];
+const DEFAULT_SERVER = 'wss://broker.emqx.io:8084/mqtt';
+const TARGET_MEETING_UTC_MS = Date.UTC(2026, 11, 29, 8, 22, 0); // 29.12.2026 11:22 МСК
+
+const STORAGE_KEYS = {
+  room: 'avi_mobile_room',
+  secret: 'avi_mobile_secret',
+  server: 'avi_mobile_server',
+  chat: 'avi_mobile_chat_v1',
+  playlist: 'avi_mobile_playlist_v1',
+  loveJarNotes: 'avi_mobile_love_jar_v1',
+  loveJarAuth: 'avi_mobile_love_auth_v1',
+  loveJarFavs: 'avi_mobile_love_favs_v1',
+  loveJarPool: 'avi_mobile_love_pool_v1',
+  bdaySeen: 'avi_bday_2026_12_03_seen'
+};
+
+// 1. Parse #room=...&secret=... from URL hash and scrub immediately
+(function absorbHashPairing() {
+  if (!location.hash || location.hash.length < 2) return;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const r = (params.get('room') || '').trim();
+  const s = (params.get('secret') || '').trim();
+  const srv = (params.get('server') || '').trim();
+  if (r) localStorage.setItem(STORAGE_KEYS.room, r);
+  if (s) localStorage.setItem(STORAGE_KEYS.secret, s);
+  if (srv && srv.startsWith('ws')) localStorage.setItem(STORAGE_KEYS.server, srv);
+  try {
+    history.replaceState(null, '', location.pathname + location.search);
+  } catch (_) {}
+})();
+
+const cfg = {
+  room: (localStorage.getItem(STORAGE_KEYS.room) || '').trim(),
+  secret: (localStorage.getItem(STORAGE_KEYS.secret) || '').trim(),
+  server: (localStorage.getItem(STORAGE_KEYS.server) || DEFAULT_SERVER).trim()
+};
+
+const pairingView = document.getElementById('pairing-view');
+const appView = document.getElementById('app-view');
+const connPill = document.getElementById('conn-pill');
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.remove('hidden');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+}
+
+function cleanRoom() {
+  return cfg.room.replace(/^\/+|\/+$/g, '');
+}
+
+// Register lightweight service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Tabs navigation
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+  });
+});
+
+// Live Countdown
+const countdownValEl = document.getElementById('countdown-val');
+function updateCountdown() {
+  const diff = Math.max(0, TARGET_MEETING_UTC_MS - Date.now());
+  if (diff <= 0) {
+    countdownValEl.textContent = 'Мы вместе!';
+    return;
+  }
+  const sec = Math.floor(diff / 1000);
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  countdownValEl.textContent =
+    `${d}д ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ================= Pixel Sprite Renderer (Fox + Secret Companion) =================
+function buildSpriteCanvases(group) {
+  const size = SPRITES.size || 48;
+  const pal = group.palette || {};
+  const out = {};
+  for (const [state, frames] of Object.entries(group.frames || {})) {
+    out[state] = frames.map((grid) => {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      for (let y = 0; y < grid.length; y++) {
+        const row = grid[y];
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          const hex = pal[ch];
+          if (hex) {
+            g.fillStyle = hex;
+            g.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+      return c;
+    });
+  }
+  return out;
+}
+
+const foxSheets = buildSpriteCanvases(SPRITES.fox);
+const companionSheets = buildSpriteCanvases(SPRITES.companion);
+
+const petCanvas = document.getElementById('petCanvas');
+const petCtx = petCanvas.getContext('2d');
+const foxBubbleEl = document.getElementById('fox-bubble');
+
+const FOX_PHRASES = [
+  'Мур-фырк! Так тепло, когда ты рядом, Амалия~',
+  'Миша передаёт тебе миллион объятий прямо сейчас!',
+  'Твои ладошки такие уютные, погладь ещё~',
+  'Скоро 29 декабря - осталось совсем чуть-чуть!',
+  'Фырк! Ты самое яркое солнышко в Питере!'
+];
+
+const foxState = {
+  anim: 'idle',
+  frameIdx: 0,
+  untilTs: 0,
+  x: 96,
+  y: 22,
+  scale: 3,
+  flipX: false
+};
+
+const companionState = {
+  visible: false,
+  anim: 'idle',
+  frameIdx: 0,
+  untilTs: 0,
+  x: 16,
+  y: 34,
+  scale: 2.5,
+  flipX: false,
+  bubble: '',
+  bubbleUntilTs: 0
+};
+
+const hearts = [];
+function spawnHearts(cx, cy, count = 6) {
+  for (let i = 0; i < count; i++) {
+    hearts.push({
+      x: cx + (Math.random() - 0.5) * 44,
+      y: cy + (Math.random() - 0.5) * 18,
+      vy: -0.7 - Math.random() * 0.9,
+      alpha: 1,
+      size: 11 + Math.random() * 6
+    });
+  }
+}
+
+function setFoxAnim(anim, durationMs, bubbleText) {
+  foxState.anim = foxSheets[anim] ? anim : 'idle';
+  foxState.frameIdx = 0;
+  foxState.untilTs = durationMs > 0 ? (Date.now() + durationMs) : 0;
+  if (bubbleText) foxBubbleEl.textContent = bubbleText;
+}
+
+function drawSpriteFrame(ctx, frameCanvas, x, y, drawSize, flipX) {
+  if (!frameCanvas) return;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (flipX) {
+    ctx.translate(x + drawSize, y);
+    ctx.scale(-1, 1);
+    ctx.drawImage(frameCanvas, 0, 0, drawSize, drawSize);
+  } else {
+    ctx.drawImage(frameCanvas, x, y, drawSize, drawSize);
+  }
+  ctx.restore();
+}
+
+function renderPetStage() {
+  const now = Date.now();
+  if (foxState.untilTs && now > foxState.untilTs) {
+    foxState.anim = 'idle';
+    foxState.untilTs = 0;
+  }
+  if (companionState.untilTs && now > companionState.untilTs) {
+    companionState.anim = 'idle';
+    companionState.untilTs = 0;
+  }
+
+  petCtx.clearRect(0, 0, petCanvas.width, petCanvas.height);
+  petCtx.imageSmoothingEnabled = false;
+
+  // Soft ground shadow
+  petCtx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+  petCtx.beginPath();
+  const foxDrawSize = 48 * foxState.scale;
+  petCtx.ellipse(foxState.x + foxDrawSize / 2, foxState.y + foxDrawSize - 14, 52, 9, 0, 0, Math.PI * 2);
+  petCtx.fill();
+
+  if (companionState.visible) {
+    const compSize = 48 * companionState.scale;
+    petCtx.beginPath();
+    petCtx.ellipse(companionState.x + compSize / 2, companionState.y + compSize - 14, 42, 7, 0, 0, Math.PI * 2);
+    petCtx.fill();
+
+    const cFrames = companionSheets[companionState.anim] || companionSheets.idle || [];
+    const cFrame = cFrames[companionState.frameIdx % Math.max(1, cFrames.length)];
+    drawSpriteFrame(petCtx, cFrame, companionState.x, companionState.y, compSize, companionState.flipX);
+
+    if (companionState.bubble && now < companionState.bubbleUntilTs) {
+      petCtx.font = 'bold 12px -apple-system, sans-serif';
+      const tw = Math.min(130, petCtx.measureText(companionState.bubble).width + 16);
+      const bx = Math.max(4, companionState.x + compSize / 2 - tw / 2);
+      const by = Math.max(4, companionState.y - 6);
+      petCtx.fillStyle = 'rgba(29,29,38,0.92)';
+      petCtx.fillRect(bx, by, tw, 22);
+      petCtx.strokeStyle = 'rgba(244,114,182,0.7)';
+      petCtx.strokeRect(bx, by, tw, 22);
+      petCtx.fillStyle = '#fbcfe8';
+      petCtx.textAlign = 'center';
+      petCtx.fillText(companionState.bubble, bx + tw / 2, by + 15, tw - 8);
+    }
+  }
+
+  const fFrames = foxSheets[foxState.anim] || foxSheets.idle || [];
+  const fFrame = fFrames[foxState.frameIdx % Math.max(1, fFrames.length)];
+  drawSpriteFrame(petCtx, fFrame, foxState.x, foxState.y, foxDrawSize, foxState.flipX);
+
+  // Floating hearts
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    const h = hearts[i];
+    h.y += h.vy;
+    h.alpha -= 0.016;
+    if (h.alpha <= 0) {
+      hearts.splice(i, 1);
+      continue;
+    }
+    petCtx.save();
+    petCtx.globalAlpha = h.alpha;
+    petCtx.font = `${Math.round(h.size)}px sans-serif`;
+    petCtx.textAlign = 'center';
+    petCtx.fillText('❤', h.x, h.y);
+    petCtx.restore();
+  }
+}
+
+setInterval(() => {
+  foxState.frameIdx++;
+  companionState.frameIdx++;
+}, 240);
+
+(function stageLoop() {
+  renderPetStage();
+  requestAnimationFrame(stageLoop);
+})();
+
+function handleStageTap(clientX, clientY) {
+  const rect = petCanvas.getBoundingClientRect();
+  const px = ((clientX - rect.left) / rect.width) * petCanvas.width;
+  const py = ((clientY - rect.top) / rect.height) * petCanvas.height;
+
+  // Check secret companion hitbox first if active
+  if (companionState.visible) {
+    const compSize = 48 * companionState.scale;
+    if (px >= companionState.x && px <= companionState.x + compSize &&
+        py >= companionState.y && py <= companionState.y + compSize) {
+      companionState.anim = 'love';
+      companionState.frameIdx = 0;
+      companionState.untilTs = Date.now() + 3200;
+      companionState.bubble = 'Урр~';
+      companionState.bubbleUntilTs = Date.now() + 2600;
+      spawnHearts(companionState.x + compSize * 0.55, companionState.y + 24, 7);
+      publishOut({ type: 'dachshund_petted', text: 'Амалия погладила таксу!' });
+      return;
+    }
+  }
+
+  // Check Avi snout area (right side of 48x48 fox sprite)
+  const foxDrawSize = 48 * foxState.scale;
+  const relX = (px - foxState.x) / foxDrawSize;
+  const relY = (py - foxState.y) / foxDrawSize;
+  if (relX >= 0.72 && relX <= 0.96 && relY >= 0.30 && relY <= 0.52) {
+    setFoxAnim('boop', 2200, 'Фырк! Носик же щекотный~');
+    spawnHearts(px, py - 10, 5);
+  } else {
+    const phrase = FOX_PHRASES[Math.floor(Math.random() * FOX_PHRASES.length)];
+    setFoxAnim('happy', 3000, phrase);
+    spawnHearts(px, py - 10, 7);
+  }
+}
+
+let lastRubX = null;
+let rubAccum = 0;
+let lastRubTs = 0;
+petCanvas.addEventListener('pointerdown', (e) => {
+  lastRubX = e.clientX;
+  rubAccum = 0;
+  handleStageTap(e.clientX, e.clientY);
+});
+petCanvas.addEventListener('pointermove', (e) => {
+  if (e.buttons === 0 && e.pointerType === 'mouse') return;
+  if (lastRubX === null) return;
+  rubAccum += Math.abs(e.clientX - lastRubX);
+  lastRubX = e.clientX;
+  const now = Date.now();
+  if (rubAccum > 42 && now - lastRubTs > 1400) {
+    lastRubTs = now;
+    rubAccum = 0;
+    const phrase = FOX_PHRASES[Math.floor(Math.random() * FOX_PHRASES.length)];
+    setFoxAnim('happy', 2800, phrase);
+    spawnHearts(foxState.x + 72, foxState.y + 34, 6);
+  }
+});
+
+document.getElementById('btn-pet').onclick = () => {
+  const phrase = FOX_PHRASES[Math.floor(Math.random() * FOX_PHRASES.length)];
+  setFoxAnim('happy', 3200, phrase);
+  spawnHearts(foxState.x + 72, foxState.y + 30, 8);
+};
+document.getElementById('btn-cinnabon').onclick = () => {
+  setFoxAnim('eat', 3600, 'Ммм, тёплый синнабон с корицей! Спасибо, Амалия~');
+  spawnHearts(foxState.x + 100, foxState.y + 42, 6);
+};
+document.getElementById('btn-milk').onclick = () => {
+  setFoxAnim('happy', 3200, 'Тёплое молочко - самое уютное угощение!');
+  spawnHearts(foxState.x + 72, foxState.y + 36, 6);
+};
+
+// ================= WSS MQTT 3.1.1 Client =================
+const te = new TextEncoder();
+const td = new TextDecoder('utf-8');
+let ws = null;
+let mqttReady = false;
+let pingTimer = null;
+let reconnectTimer = null;
+let rxBuf = new Uint8Array(0);
+const seenKeys = new Set();
+
+function concatBytes(...arrs) {
+  const total = arrs.reduce((s, a) => s + a.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const a of arrs) { out.set(a, off); off += a.length; }
+  return out;
+}
+function mqttRemLen(n) {
+  const out = [];
+  let v = n;
+  do {
+    let d = v % 128;
+    v = Math.floor(v / 128);
+    if (v > 0) d |= 0x80;
+    out.push(d);
+  } while (v > 0);
+  return new Uint8Array(out);
+}
+function mqttStr(s) {
+  const b = te.encode(s);
+  return concatBytes(new Uint8Array([(b.length >> 8) & 255, b.length & 255]), b);
+}
+function mqttConnect(cid) {
+  const vh = new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 60]);
+  const pl = mqttStr(cid);
+  return concatBytes(new Uint8Array([0x10]), mqttRemLen(vh.length + pl.length), vh, pl);
+}
+function mqttSubscribe(pid, topic) {
+  const vh = new Uint8Array([(pid >> 8) & 255, pid & 255]);
+  const pl = concatBytes(mqttStr(topic), new Uint8Array([0]));
+  return concatBytes(new Uint8Array([0x82]), mqttRemLen(vh.length + pl.length), vh, pl);
+}
+function mqttPublish(topic, text, retain = false) {
+  const vh = mqttStr(topic);
+  const pl = te.encode(text);
+  const header = retain ? 0x31 : 0x30;
+  return concatBytes(new Uint8Array([header]), mqttRemLen(vh.length + pl.length), vh, pl);
+}
+function decodeMqttPackets(buf) {
+  const packets = [];
+  let off = 0;
+  while (off + 2 <= buf.length) {
+    const b0 = buf[off];
+    const type = (b0 >> 4) & 15;
+    const flags = b0 & 15;
+    let idx = off + 1;
+    let mult = 1;
+    let rem = 0;
+    let incomplete = false;
+    while (true) {
+      if (idx >= buf.length) { incomplete = true; break; }
+      const d = buf[idx++];
+      rem += (d & 127) * mult;
+      if ((d & 128) === 0) break;
+      mult *= 128;
+    }
+    if (incomplete || idx + rem > buf.length) break;
+    packets.push({ type, flags, body: buf.slice(idx, idx + rem) });
+    off = idx + rem;
+  }
+  return { packets, rest: buf.slice(off) };
+}
+
+function publishRaw(topic, payloadObj, retain = false) {
+  if (!ws || ws.readyState !== WebSocket.OPEN || !mqttReady) {
+    showToast('Нет связи, подожди секунду...');
+    return false;
+  }
+  const msg = Object.assign({}, payloadObj, {
+    origin: 'mobile_amalia',
+    secret: cfg.secret,
+    ts: payloadObj.ts || (Date.now() / 1000)
+  });
+  try {
+    ws.send(mqttPublish(topic, JSON.stringify(msg), retain));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function publishOut(payloadObj) {
+  return publishRaw(`avi/${cleanRoom()}/out`, payloadObj, false);
+}
+
+// ================= Chat Tab =================
+const chatLogEl = document.getElementById('chat-log');
+let chatHistory = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.chat) || '[]');
+  if (Array.isArray(saved)) chatHistory = saved.slice(-80);
+} catch (_) {}
+
+function saveChat() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.chat, JSON.stringify(chatHistory.slice(-80)));
+  } catch (_) {}
+}
+
+function renderChat() {
+  chatLogEl.innerHTML = '';
+  for (const item of chatHistory) {
+    const row = document.createElement('div');
+    row.className = 'bubble-row ' + (item.role === 'me' ? 'me' : 'them') + (item.kind === 'love' ? ' love' : '');
+    const meta = document.createElement('div');
+    meta.className = 'bubble-meta';
+    meta.textContent = item.label || '';
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    b.textContent = item.text || '';
+    row.appendChild(meta);
+    row.appendChild(b);
+    chatLogEl.appendChild(row);
+  }
+  chatLogEl.scrollTop = chatLogEl.scrollHeight;
+}
+
+function appendChat(role, label, text, kind = '') {
+  if (!text) return;
+  const last = chatHistory[chatHistory.length - 1];
+  if (last && last.role === role && last.text === text && (Date.now() - (last.at || 0) < 2500)) return;
+  chatHistory.push({ role, label, text, kind, at: Date.now() });
+  if (chatHistory.length > 80) chatHistory = chatHistory.slice(-80);
+  saveChat();
+  renderChat();
+}
+renderChat();
+
+function sendChatMessage(text) {
+  const clean = (text || '').trim();
+  if (!clean) return;
+  appendChat('me', 'Амалия', clean);
+  if (publishOut({ type: 'chat_log', amalia: clean, avi: '' })) {
+    showToast('Отправлено Мише');
+  }
+}
+
+document.getElementById('chat-send-btn').onclick = () => {
+  const inp = document.getElementById('chat-input');
+  const v = inp.value;
+  inp.value = '';
+  sendChatMessage(v);
+};
+document.getElementById('chat-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('chat-send-btn').click();
+});
+document.querySelectorAll('.chip[data-quick]').forEach((c) => {
+  c.addEventListener('click', () => sendChatMessage(c.dataset.quick));
+});
+
+document.getElementById('miss-you-btn').onclick = () => {
+  setFoxAnim('happy', 3400, 'Я уже передала Мише, что ты очень скучаешь!');
+  spawnHearts(foxState.x + 72, foxState.y + 30, 14);
+  if (publishOut({ type: 'miss_you', text: 'Амалия скучает по тебе!' })) {
+    showToast('Отправлено Мише ♥');
+  }
+};
+
+// ================= Kiss & Drawing Overlays =================
+const kissOverlay = document.getElementById('kissOverlay');
+const kissTextEl = document.getElementById('kissText');
+document.getElementById('kissCloseBtn').onclick = () => kissOverlay.classList.add('hidden');
+kissOverlay.addEventListener('click', (e) => {
+  if (e.target === kissOverlay) kissOverlay.classList.add('hidden');
+});
+
+function showKissOverlay(text) {
+  kissTextEl.textContent = text || 'Миша целует тебя прямо через экран!';
+  kissOverlay.classList.remove('hidden');
+  setFoxAnim('happy', 3800, text || 'Чмок~ Миша передал поцелуй!');
+  spawnHearts(foxState.x + 72, foxState.y + 24, 14);
+}
+
+const lickOverlay = document.getElementById('lickOverlay');
+const lickCanvas = document.getElementById('lickCanvas');
+const lickCtx = lickCanvas.getContext('2d');
+const lickTextEl = document.getElementById('lickText');
+let lickAnimId = null;
+let lickStartTs = 0;
+let lickDrops = [];
+let lickHearts = [];
+let lickLastPhase = 0;
+
+function closeLickOverlay() {
+  lickOverlay.classList.add('hidden');
+  if (lickAnimId) {
+    cancelAnimationFrame(lickAnimId);
+    lickAnimId = null;
+  }
+}
+
+document.getElementById('lickCloseBtn').onclick = closeLickOverlay;
+lickOverlay.addEventListener('click', (e) => {
+  if (e.target === lickOverlay) closeLickOverlay();
+});
+
+function spawnLickDrop(x, y) {
+  if (lickDrops.length >= 28) lickDrops.shift();
+  lickDrops.push({
+    x: x + (Math.random() - 0.5) * 26,
+    y: y + (Math.random() - 0.5) * 18,
+    r: 3 + Math.random() * 4.5,
+    vy: 0.14 + Math.random() * 0.25,
+    alpha: 0.85
+  });
+}
+
+function spawnLickHeart(x, y, count = 2) {
+  for (let i = 0; i < count; i++) {
+    if (lickHearts.length >= 20) lickHearts.shift();
+    lickHearts.push({
+      x: x + (Math.random() - 0.5) * 46,
+      y: y + (Math.random() - 0.5) * 18,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: -0.9 - Math.random() * 0.9,
+      size: 13 + Math.random() * 8,
+      alpha: 1
+    });
+  }
+}
+
+function renderLickFrame(ts) {
+  if (lickOverlay.classList.contains('hidden')) {
+    lickAnimId = null;
+    return;
+  }
+  const sec = (ts - lickStartTs) / 1000;
+  const w = lickCanvas.width;
+  const h = lickCanvas.height;
+  lickCtx.clearRect(0, 0, w, h);
+  lickCtx.imageSmoothingEnabled = false;
+
+  // Subtle screen glass sheen
+  lickCtx.save();
+  lickCtx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+  lickCtx.beginPath();
+  lickCtx.moveTo(22, 0);
+  lickCtx.lineTo(86, 0);
+  lickCtx.lineTo(18, h);
+  lickCtx.lineTo(0, h);
+  lickCtx.lineTo(0, 48);
+  lickCtx.closePath();
+  lickCtx.fill();
+  lickCtx.restore();
+
+  // Pixel-art companion sprite at the bottom of the screen
+  const frames = companionSheets.love || companionSheets.idle || [];
+  const fIdx = Math.floor(sec * 4.2) % Math.max(1, frames.length);
+  const spriteFrame = frames[fIdx];
+  const compDrawSize = 48 * 4;
+  const bobY = Math.round(Math.sin(sec * 7.5) * 3);
+  const spriteX = 16;
+  const spriteY = 134 + bobY;
+
+  // Soft ground shadow
+  lickCtx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+  lickCtx.beginPath();
+  lickCtx.ellipse(spriteX + compDrawSize * 0.52, spriteY + compDrawSize - 40, 74, 12, 0, 0, Math.PI * 2);
+  lickCtx.fill();
+
+  drawSpriteFrame(lickCtx, spriteFrame, spriteX, spriteY, compDrawSize, false);
+
+  // Animated pink tongue sweeping from bottom (snout) upward along the glass
+  const cycleSec = 1.35;
+  const phase = (sec % cycleSec) / cycleSec;
+  if (phase < lickLastPhase) {
+    spawnLickHeart(160, 120, 2);
+  }
+  lickLastPhase = phase;
+
+  let ext = 0;
+  if (phase < 0.56) {
+    const p = phase / 0.56;
+    ext = 1 - Math.pow(1 - p, 3);
+  } else if (phase < 0.84) {
+    const p = (phase - 0.56) / 0.28;
+    ext = 1 - p * p;
+  }
+
+  const startX = spriteX + 162;
+  const startY = spriteY + 84;
+  if (ext > 0.05) {
+    const targetX = 148 + Math.sin(sec * 4.6) * 16;
+    const targetY = 54;
+    const tipX = startX + (targetX - startX) * ext;
+    const tipY = startY + (targetY - startY) * ext;
+    const ctrlX = (startX + tipX) * 0.5 + 16 * Math.sin(sec * 6.5);
+    const ctrlY = (startY + tipY) * 0.5;
+
+    lickCtx.save();
+    lickCtx.lineCap = 'round';
+    lickCtx.lineJoin = 'round';
+
+    // Outer deep pink rim
+    lickCtx.strokeStyle = '#db2777';
+    lickCtx.lineWidth = 28;
+    lickCtx.beginPath();
+    lickCtx.moveTo(startX, startY);
+    lickCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+    lickCtx.stroke();
+
+    // Main soft pink tongue
+    lickCtx.strokeStyle = '#f472b6';
+    lickCtx.lineWidth = 22;
+    lickCtx.beginPath();
+    lickCtx.moveTo(startX, startY);
+    lickCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+    lickCtx.stroke();
+
+    // Wet center highlight
+    lickCtx.strokeStyle = '#fbcfe8';
+    lickCtx.lineWidth = 7;
+    lickCtx.beginPath();
+    lickCtx.moveTo(startX, startY - 2);
+    lickCtx.quadraticCurveTo(ctrlX - 2, ctrlY, tipX, tipY + 2);
+    lickCtx.stroke();
+
+    // Rounded tongue tip highlight
+    lickCtx.fillStyle = '#f472b6';
+    lickCtx.beginPath();
+    lickCtx.arc(tipX, tipY, 13, 0, Math.PI * 2);
+    lickCtx.fill();
+    lickCtx.fillStyle = '#fbcfe8';
+    lickCtx.beginPath();
+    lickCtx.arc(tipX - 3, tipY - 3, 4.5, 0, Math.PI * 2);
+    lickCtx.fill();
+    lickCtx.restore();
+
+    if (phase < 0.56 && Math.random() < 0.42) {
+      spawnLickDrop(tipX, tipY);
+    }
+    if (Math.abs(phase - 0.52) < 0.035) {
+      spawnLickHeart(tipX, tipY - 8, 2);
+    }
+  }
+
+  // Wet droplets sliding slowly down the glass
+  for (let i = lickDrops.length - 1; i >= 0; i--) {
+    const d = lickDrops[i];
+    d.y += d.vy;
+    d.alpha -= 0.0045;
+    if (d.alpha <= 0 || d.y > h - 10) {
+      lickDrops.splice(i, 1);
+      continue;
+    }
+    lickCtx.save();
+    lickCtx.globalAlpha = d.alpha;
+    lickCtx.fillStyle = 'rgba(186, 230, 253, 0.55)';
+    lickCtx.beginPath();
+    lickCtx.ellipse(d.x, d.y, d.r * 0.85, d.r * 1.15, 0, 0, Math.PI * 2);
+    lickCtx.fill();
+    lickCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    lickCtx.beginPath();
+    lickCtx.arc(d.x - d.r * 0.28, d.y - d.r * 0.35, Math.max(1.2, d.r * 0.28), 0, Math.PI * 2);
+    lickCtx.fill();
+    lickCtx.restore();
+  }
+
+  // Floating hearts
+  for (let i = lickHearts.length - 1; i >= 0; i--) {
+    const hr = lickHearts[i];
+    hr.x += hr.vx;
+    hr.y += hr.vy;
+    hr.alpha -= 0.014;
+    if (hr.alpha <= 0) {
+      lickHearts.splice(i, 1);
+      continue;
+    }
+    lickCtx.save();
+    lickCtx.globalAlpha = hr.alpha;
+    lickCtx.fillStyle = i % 2 === 0 ? '#f472b6' : '#fb7185';
+    lickCtx.font = `${Math.round(hr.size)}px sans-serif`;
+    lickCtx.textAlign = 'center';
+    lickCtx.fillText('❤', hr.x, hr.y);
+    lickCtx.restore();
+  }
+
+  lickAnimId = requestAnimationFrame(renderLickFrame);
+}
+
+function showLickOverlay(text) {
+  const msg = text || 'Лизь! Такса облизала твой экран!';
+  lickTextEl.textContent = msg;
+  lickOverlay.classList.remove('hidden');
+  setFoxAnim('happy', 4000, msg);
+  spawnHearts(foxState.x + 72, foxState.y + 24, 12);
+  lickStartTs = performance.now();
+  lickLastPhase = 0;
+  lickDrops = [];
+  lickHearts = [];
+  spawnLickHeart(155, 160, 4);
+  if (lickAnimId) cancelAnimationFrame(lickAnimId);
+  lickAnimId = requestAnimationFrame(renderLickFrame);
+}
+
+// ================= Drawing Tab & Replay =================
+const DRAW_COLORS = ['#F4F4F5', '#F472B6', '#EF4444', '#FB923C', '#FACC15', '#4ADE80', '#38BDF8', '#C084FC'];
+let activeColor = DRAW_COLORS[0];
+let activeSize = 3;
+let strokes = [];
+let currentStroke = null;
+let lastMishaDrawing = null;
+
+const drawCanvas = document.getElementById('drawCanvas');
+const drawCtx = drawCanvas.getContext('2d');
+const paletteEl = document.getElementById('draw-palette');
+
+DRAW_COLORS.forEach((hex, idx) => {
+  const sw = document.createElement('button');
+  sw.type = 'button';
+  sw.className = 'swatch' + (idx === 0 ? ' active' : '');
+  sw.style.background = hex;
+  sw.onclick = () => {
+    activeColor = hex;
+    paletteEl.querySelectorAll('.swatch').forEach((el) => el.classList.toggle('active', el === sw));
+  };
+  paletteEl.appendChild(sw);
+});
+
+document.querySelectorAll('.size-btn').forEach((btn) => {
+  btn.onclick = () => {
+    activeSize = Number(btn.dataset.size || 3);
+    document.querySelectorAll('.size-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  };
+});
+
+function renderNormalizedStrokes(ctx, w, h, strokeList) {
+  ctx.fillStyle = '#111116';
+  ctx.fillRect(0, 0, w, h);
+  for (const st of strokeList) {
+    const pts = st.points || [];
+    if (!pts.length) continue;
+    ctx.strokeStyle = st.color || '#F4F4F5';
+    ctx.fillStyle = st.color || '#F4F4F5';
+    ctx.lineWidth = Math.max(1.5, Number(st.size || st.width || 3) * (w / 320));
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const p0 = Array.isArray(pts[0]) ? pts[0] : [pts[0].x, pts[0].y];
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(p0[0] * w, p0[1] * h, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+      continue;
+    }
+    ctx.beginPath();
+    ctx.moveTo(p0[0] * w, p0[1] * h);
+    for (let i = 1; i < pts.length; i++) {
+      const p = Array.isArray(pts[i]) ? pts[i] : [pts[i].x, pts[i].y];
+      ctx.lineTo(p[0] * w, p[1] * h);
+    }
+    ctx.stroke();
+  }
+}
+
+function redrawPad() {
+  renderNormalizedStrokes(drawCtx, drawCanvas.width, drawCanvas.height, strokes);
+}
+redrawPad();
+
+function getCanvasNormPoint(e) {
+  const rect = drawCanvas.getBoundingClientRect();
+  const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+  return [Number(x.toFixed(4)), Number(y.toFixed(4))];
+}
+
+drawCanvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  drawCanvas.setPointerCapture(e.pointerId);
+  currentStroke = { color: activeColor, size: activeSize, points: [getCanvasNormPoint(e)] };
+  strokes.push(currentStroke);
+  redrawPad();
+});
+drawCanvas.addEventListener('pointermove', (e) => {
+  if (!currentStroke) return;
+  e.preventDefault();
+  const pt = getCanvasNormPoint(e);
+  const last = currentStroke.points[currentStroke.points.length - 1];
+  if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) >= 0.006) {
+    currentStroke.points.push(pt);
+    redrawPad();
+  }
+});
+function finishStroke() { currentStroke = null; }
+drawCanvas.addEventListener('pointerup', finishStroke);
+drawCanvas.addEventListener('pointercancel', finishStroke);
+
+document.getElementById('draw-undo-btn').onclick = () => {
+  strokes.pop();
+  redrawPad();
+};
+document.getElementById('draw-clear-btn').onclick = () => {
+  strokes = [];
+  redrawPad();
+};
+
+function decimateStrokes(list, maxPts = 850) {
+  let total = list.reduce((s, st) => s + st.points.length, 0);
+  if (total <= maxPts) return list;
+  const ratio = maxPts / total;
+  return list.map((st) => {
+    if (st.points.length <= 2) return st;
+    const target = Math.max(2, Math.round(st.points.length * ratio));
+    const sampled = [];
+    for (let i = 0; i < target - 1; i++) {
+      sampled.push(st.points[Math.round((i * (st.points.length - 1)) / (target - 1))]);
+    }
+    sampled.push(st.points[st.points.length - 1]);
+    return { color: st.color, size: st.size, points: sampled };
+  });
+}
+
+document.getElementById('draw-send-btn').onclick = () => {
+  if (!strokes.length) {
+    showToast('Сначала нарисуй что-нибудь!');
+    return;
+  }
+  const capEl = document.getElementById('draw-caption');
+  const caption = capEl.value.trim();
+  const payloadStrokes = decimateStrokes(strokes);
+  if (publishOut({ type: 'amalia_drawing', strokes: payloadStrokes, stroke_count: payloadStrokes.length, caption })) {
+    capEl.value = '';
+    showToast('Рисунок отправлен Мише!');
+  }
+};
+
+const drawOverlay = document.getElementById('drawOverlay');
+const overlayDrawCanvas = document.getElementById('overlayDrawCanvas');
+const overlayDrawCtx = overlayDrawCanvas.getContext('2d');
+const overlayDrawCaption = document.getElementById('overlayDrawCaption');
+let replayAnimId = null;
+
+document.getElementById('overlayDrawCloseBtn').onclick = () => {
+  if (replayAnimId) cancelAnimationFrame(replayAnimId);
+  drawOverlay.classList.add('hidden');
+};
+
+function playAnimatedDrawing(strokeList, caption) {
+  if (!Array.isArray(strokeList) || !strokeList.length) return;
+  lastMishaDrawing = { strokes: strokeList, caption: caption || '' };
+  const card = document.getElementById('misha-last-draw-card');
+  const prevCanvas = document.getElementById('mishaPreviewCanvas');
+  card.classList.remove('hidden');
+  renderNormalizedStrokes(prevCanvas.getContext('2d'), prevCanvas.width, prevCanvas.height, strokeList);
+  document.getElementById('misha-draw-caption').textContent = caption || '';
+
+  overlayDrawCaption.textContent = caption || '';
+  drawOverlay.classList.remove('hidden');
+
+  // Progressive animation over ~1.8s
+  const totalPts = strokeList.reduce((s, st) => s + (st.points ? st.points.length : 0), 0);
+  let shown = 0;
+  const stepPerFrame = Math.max(1, Math.ceil(totalPts / 90));
+  if (replayAnimId) cancelAnimationFrame(replayAnimId);
+
+  function tick() {
+    shown += stepPerFrame;
+    let rem = shown;
+    const partial = [];
+    for (const st of strokeList) {
+      const pts = st.points || [];
+      if (rem <= 0) break;
+      if (pts.length <= rem) {
+        partial.push(st);
+        rem -= pts.length;
+      } else {
+        partial.push({ color: st.color, size: st.size || st.width, points: pts.slice(0, rem) });
+        rem = 0;
+      }
+    }
+    renderNormalizedStrokes(overlayDrawCtx, overlayDrawCanvas.width, overlayDrawCanvas.height, partial);
+    if (shown < totalPts) {
+      replayAnimId = requestAnimationFrame(tick);
+    }
+  }
+  tick();
+}
+
+document.getElementById('replay-misha-draw-btn').onclick = () => {
+  if (lastMishaDrawing) playAnimatedDrawing(lastMishaDrawing.strokes, lastMishaDrawing.caption);
+};
+
+// ================= Music Tab & Shared Playlist =================
+const sharedAudio = document.getElementById('sharedAudio');
+const nowPlayingEl = document.getElementById('now-playing-label');
+const searchResultsEl = document.getElementById('search-results');
+const playlistEl = document.getElementById('shared-playlist');
+const playlistCountEl = document.getElementById('playlist-count');
+
+let sharedPlaylist = [];
+try {
+  const savedPl = JSON.parse(localStorage.getItem(STORAGE_KEYS.playlist) || '[]');
+  if (Array.isArray(savedPl)) sharedPlaylist = savedPl;
+} catch (_) {}
+
+function normalizeTrack(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const title = String(raw.title || raw.trackName || raw.name || '').replace(/[\u2014\u2013]/g, '-').trim();
+  const artist = String(raw.artist || raw.artistName || '').replace(/[\u2014\u2013]/g, '-').trim();
+  if (!title) return null;
+  const appleUrl = String(raw.apple_url || raw.apple_music_url || raw.url || raw.trackViewUrl || '').trim();
+  const streamUrl = String(raw.stream_url || raw.streamUrl || '').trim();
+  const previewUrl = String(raw.preview_url || raw.previewUrl || '').trim();
+  const artworkUrl = String(raw.artwork || raw.artwork_url || raw.artworkUrl100 || raw.artworkUrl60 || '').trim();
+  const id = String(raw.id || raw.trackId || streamUrl || appleUrl || `${artist}__${title}`).trim();
+  const display = String(raw.display || (artist ? `${artist} - ${title}` : title)).replace(/[\u2014\u2013]/g, '-').trim();
+  const addedBy = String(raw.added_by || 'Амалия').trim();
+  const addedTs = Number(raw.added_ts || Date.now() / 1000);
+  const durationSec = Number(raw.duration_sec || 0);
+  const isPreview = Boolean(raw.is_preview);
+  return {
+    id,
+    title,
+    artist,
+    display,
+    artwork: artworkUrl,
+    stream_url: streamUrl,
+    preview_url: previewUrl,
+    apple_url: appleUrl,
+    duration_sec: durationSec,
+    is_preview: isPreview,
+    added_by: addedBy,
+    added_ts: addedTs
+  };
+}
+
+function formatDuration(sec) {
+  const n = Math.max(0, Math.floor(Number(sec || 0)));
+  if (!n) return '';
+  const m = Math.floor(n / 60);
+  const s = n % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function saveLocalPlaylist() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.playlist, JSON.stringify(sharedPlaylist));
+  } catch (_) {}
+}
+
+function playPreviewTrack(track) {
+  const playUrl = track ? String(track.stream_url || track.preview_url || '').trim() : '';
+  if (!playUrl) {
+    showToast('Аудиопоток для этого трека недоступен');
+    return;
+  }
+  const durStr = formatDuration(track.duration_sec);
+  const isFull = Boolean(track.stream_url && !track.is_preview);
+  const kind = isFull ? (durStr ? `${durStr} - полный трек` : 'полный трек') : 'превью 30с';
+  nowPlayingEl.textContent = `${track.title}${track.artist ? ' - ' + track.artist : ''} (${kind})`;
+  sharedAudio.src = playUrl;
+  sharedAudio.play().catch(() => {});
+  setFoxAnim('music', 12000, `Слушаем вместе: ${track.title}`);
+}
+
+function publishPlaylist() {
+  saveLocalPlaylist();
+  renderSharedPlaylist();
+  publishRaw(
+    `avi/${cleanRoom()}/playlist`,
+    { type: 'playlist', tracks: sharedPlaylist, updated_ts: Date.now() / 1000 },
+    true
+  );
+}
+
+function addTrackToPlaylist(track) {
+  const norm = normalizeTrack(Object.assign({}, track, { added_by: 'Амалия', added_ts: Date.now() / 1000 }));
+  if (!norm) return;
+  const exists = sharedPlaylist.some((t) =>
+    t.id === norm.id || (norm.apple_url && t.apple_url === norm.apple_url)
+  );
+  if (exists) {
+    showToast('Трек уже в плейлисте');
+    return;
+  }
+  sharedPlaylist.unshift(norm);
+  if (sharedPlaylist.length > 100) sharedPlaylist = sharedPlaylist.slice(0, 100);
+  publishPlaylist();
+  showToast('Добавлено в общий плейлист');
+}
+
+function buildTrackRow(track, isPlaylistItem) {
+  const item = document.createElement('div');
+  item.className = 'track-item';
+
+  const img = document.createElement('img');
+  img.className = 'track-art';
+  if (track.artwork) img.src = track.artwork;
+  img.alt = '';
+  item.appendChild(img);
+
+  const info = document.createElement('div');
+  info.className = 'track-info';
+  const tEl = document.createElement('div');
+  tEl.className = 'track-title';
+  tEl.textContent = track.title;
+  const aEl = document.createElement('div');
+  aEl.className = 'track-artist';
+  aEl.textContent = track.artist || 'Apple Music';
+  info.appendChild(tEl);
+  info.appendChild(aEl);
+  item.appendChild(info);
+
+  const actions = document.createElement('div');
+  actions.className = 'track-actions';
+
+  if (track.stream_url || track.preview_url) {
+    const pBtn = document.createElement('button');
+    pBtn.type = 'button';
+    pBtn.className = 'mini-btn';
+    pBtn.textContent = '▶';
+    pBtn.title = (track.stream_url && !track.is_preview) ? 'Полный трек' : 'Превью 30с';
+    pBtn.onclick = () => playPreviewTrack(track);
+    actions.appendChild(pBtn);
+  }
+
+  if (track.apple_url) {
+    const amLink = document.createElement('a');
+    amLink.className = 'mini-btn apple';
+    amLink.href = track.apple_url;
+    amLink.target = '_blank';
+    amLink.rel = 'noopener noreferrer';
+    amLink.textContent = 'Apple Music';
+    actions.appendChild(amLink);
+  }
+
+  if (isPlaylistItem) {
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'mini-btn';
+    delBtn.textContent = '✕';
+    delBtn.onclick = () => {
+      sharedPlaylist = sharedPlaylist.filter((t) => t.id !== track.id);
+      publishPlaylist();
+    };
+    actions.appendChild(delBtn);
+  } else {
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'mini-btn';
+    addBtn.textContent = '+ Плейлист';
+    addBtn.onclick = () => addTrackToPlaylist(track);
+    actions.appendChild(addBtn);
+  }
+
+  item.appendChild(actions);
+  return item;
+}
+
+function renderSharedPlaylist() {
+  playlistEl.innerHTML = '';
+  playlistCountEl.textContent = `${sharedPlaylist.length} треков`;
+  if (!sharedPlaylist.length) {
+    const empty = document.createElement('div');
+    empty.className = 'muted';
+    empty.textContent = 'Плейлист пока пуст - найдите треки выше и добавьте сюда!';
+    playlistEl.appendChild(empty);
+    return;
+  }
+  sharedPlaylist.forEach((tr) => playlistEl.appendChild(buildTrackRow(tr, true)));
+}
+renderSharedPlaylist();
+
+async function searchMusic() {
+  const q = document.getElementById('music-query').value.trim();
+  if (!q) return;
+  searchResultsEl.innerHTML = '<div class="muted">Ищу треки...</div>';
+  try {
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=ru&media=music&limit=8`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    const list = (data.results || []).map(normalizeTrack).filter(Boolean);
+    searchResultsEl.innerHTML = '';
+    if (!list.length) {
+      searchResultsEl.innerHTML = '<div class="muted">Ничего не нашлось</div>';
+      return;
+    }
+    list.forEach((tr) => searchResultsEl.appendChild(buildTrackRow(tr, false)));
+  } catch (_) {
+    searchResultsEl.innerHTML = '<div class="muted">Не удалось выполнить поиск</div>';
+  }
+}
+document.getElementById('music-search-btn').onclick = searchMusic;
+document.getElementById('music-query').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') searchMusic();
+});
+
+// ================= Incoming MQTT Routing =================
+function handleCompanionCmd(cmd) {
+  const action = String(cmd.action || '').toLowerCase();
+  if (action === 'hide') {
+    companionState.visible = false;
+    return;
+  }
+  companionState.visible = true;
+  if (action === 'lick') {
+    const txt = String(cmd.text || '').trim();
+    appendChat('them', 'Миша', txt ? `Лизь: ${txt}` : 'Лизь! Такса облизала твой экран!', 'love');
+    showLickOverlay(txt);
+    companionState.anim = 'love';
+    companionState.untilTs = Date.now() + 4500;
+    spawnHearts(companionState.x + 60, companionState.y + 20, 10);
+    return;
+  }
+  if (action === 'birthday_celebration') {
+    companionState.x = 24;
+    companionState.anim = 'love';
+    companionState.untilTs = Date.now() + 5000;
+    spawnHearts(companionState.x + 80, companionState.y + 20, 12);
+    setFoxAnim('happy', 4500, 'С Днём Рождения, Миша!');
+    showBirthdayOverlay();
+    return;
+  }
+  if (action === 'say') {
+    companionState.bubble = String(cmd.text || '');
+    companionState.bubbleUntilTs = Date.now() + 4500;
+    companionState.anim = 'love';
+    companionState.untilTs = Date.now() + 2600;
+  } else if (action === 'bark') {
+    companionState.bubble = 'Гав!';
+    companionState.bubbleUntilTs = Date.now() + 2400;
+    companionState.anim = 'love';
+    companionState.untilTs = Date.now() + 2400;
+  } else if (['nuzzle', 'boop_war', 'dance', 'cuddle_sleep', 'dialogue', 'yarn_coop'].includes(action)) {
+    companionState.x = 24;
+    companionState.anim = 'love';
+    companionState.untilTs = Date.now() + 4500;
+    spawnHearts(companionState.x + 80, companionState.y + 20, 8);
+    setFoxAnim('happy', 4000);
+  } else if (action === 'move' || action === 'walk' || action === 'tag' || action === 'follow_fox') {
+    const dx = Number(cmd.dx || 0);
+    if (dx !== 0) companionState.flipX = dx < 0;
+    companionState.x = Math.max(4, Math.min(200, companionState.x + dx * 12));
+    companionState.anim = 'walk';
+    companionState.untilTs = Date.now() + 1400;
+  } else if (action === 'stop') {
+    companionState.anim = 'idle';
+    companionState.untilTs = 0;
+  }
+}
+
+function handlePlaylistPayload(p) {
+  if (!p || (p.secret && p.secret !== cfg.secret)) return;
+  if (p.origin === 'mobile_amalia') return;
+  if (Array.isArray(p.tracks)) {
+    sharedPlaylist = p.tracks.map(normalizeTrack).filter(Boolean).slice(0, 100);
+    saveLocalPlaylist();
+    renderSharedPlaylist();
+  }
+}
+
+// ================= Love Jar (Баночка любви) =================
+const jarOverlay = document.getElementById('loveJarOverlay');
+const jarPixelCanvas = document.getElementById('jarPixelCanvas');
+const jarPixelCtx = jarPixelCanvas.getContext('2d');
+const jarNoteCard = document.getElementById('jarNoteCard');
+const jarNoteTextEl = document.getElementById('jarNoteText');
+const jarNoteAuthorEl = document.getElementById('jarNoteAuthor');
+const jarFavToggleBtn = document.getElementById('jarFavToggleBtn');
+const jarCountBadgeEl = document.getElementById('jarCountBadge');
+const jarFavFilterBtn = document.getElementById('jarFavFilterBtn');
+const jarMainView = document.getElementById('jarMainView');
+const jarFavView = document.getElementById('jarFavView');
+const jarFavListEl = document.getElementById('jarFavList');
+
+const _GOODNIGHT_RE = new RegExp('\\u0441\\u043f\\u043e\\u043a\\u043e\\u0439\\u043d\\u043e\\u0439\\s+\\u043d\\u043e\\u0447\\u0438', 'gi');
+function cleanJarText(t) {
+  return String(t || '').trim().replace(/[\u2014\u2013]/g, '-').replace(_GOODNIGHT_RE, 'доброй ночи');
+}
+
+const JAR_COLORS = (DEFAULT_LOVE_JAR_DATA && Array.isArray(DEFAULT_LOVE_JAR_DATA.colors) && DEFAULT_LOVE_JAR_DATA.colors.length)
+  ? DEFAULT_LOVE_JAR_DATA.colors
+  : ['#F472B6', '#FB923C', '#C084FC', '#38BDF8', '#FACC15', '#4ADE80'];
+
+function buildDefaultJarNotes() {
+  const list = (DEFAULT_LOVE_JAR_DATA && Array.isArray(DEFAULT_LOVE_JAR_DATA.reasons)) ? DEFAULT_LOVE_JAR_DATA.reasons : [];
+  return list.map((txt, idx) => ({
+    id: `default_${idx + 1}`,
+    text: cleanJarText(txt),
+    author: 'Миша',
+    color: JAR_COLORS[idx % JAR_COLORS.length],
+    favorite: loveJarFavIds.has(`default_${idx + 1}`),
+    created_ts: 1
+  })).filter((n) => n.text);
+}
+
+let loveJarNotes = [];
+let loveJarFavIds = new Set();
+let loveJarPool = [];
+let loveJarUpdatedTs = 0;
+let currentJarNote = null;
+let jarShowFavs = false;
+
+try {
+  const savedFavs = JSON.parse(localStorage.getItem(STORAGE_KEYS.loveJarFavs) || '[]');
+  if (Array.isArray(savedFavs)) loveJarFavIds = new Set(savedFavs.map(String));
+} catch (_) {}
+
+function loadCachedExtraNotes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.loveJarNotes) || '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveExtraJarNotes(extraList) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.loveJarNotes, JSON.stringify(extraList.slice(0, 200)));
+  } catch (_) {}
+}
+
+function saveJarFavs() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.loveJarFavs, JSON.stringify(Array.from(loveJarFavIds)));
+  } catch (_) {}
+}
+
+function saveJarPool() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.loveJarPool, JSON.stringify(loveJarPool));
+  } catch (_) {}
+}
+
+function normalizeJarNote(raw, idx = 0) {
+  if (!raw || typeof raw !== 'object') return null;
+  const text = cleanJarText(raw.text || raw.reason || '');
+  if (!text) return null;
+  const id = String(raw.id || `note_${text.toLowerCase().slice(0, 24)}_${idx}`).trim();
+  return {
+    id,
+    text,
+    author: cleanJarText(raw.author || 'Миша') || 'Миша',
+    color: String(raw.color || JAR_COLORS[idx % JAR_COLORS.length]),
+    favorite: loveJarFavIds.has(id),
+    created_ts: Number(raw.created_ts || 0)
+  };
+}
+
+function applyAuthoritativeJarNotes(notesList) {
+  const normalized = [];
+  const seenIds = new Set();
+  (Array.isArray(notesList) ? notesList : []).forEach((raw, idx) => {
+    const n = normalizeJarNote(raw, idx);
+    if (!n || seenIds.has(n.id)) return;
+    seenIds.add(n.id);
+    normalized.push(n);
+  });
+  loveJarNotes = normalized;
+  if (currentJarNote) {
+    const updatedCurr = loveJarNotes.find((n) => n.id === currentJarNote.id);
+    currentJarNote = updatedCurr || null;
+  }
+  const validIds = new Set(loveJarNotes.map((n) => n.id));
+  loveJarPool = loveJarPool.filter((id) => validIds.has(id));
+  if (!loveJarPool.length && loveJarNotes.length) {
+    loveJarPool = loveJarNotes.map((n) => n.id);
+  }
+  saveJarPool();
+  updateJarUi();
+}
+
+function mergeLoveJarNotes(remoteNotes) {
+  const defaults = buildDefaultJarNotes();
+  const byText = new Map();
+  const result = [];
+
+  const addUnique = (raw, idx) => {
+    const n = normalizeJarNote(raw, idx);
+    if (!n) return;
+    const key = n.text.toLowerCase();
+    if (byText.has(key)) {
+      const prev = byText.get(key);
+      if (n.created_ts > prev.created_ts && n.color) {
+        prev.color = n.color;
+        prev.author = n.author;
+      }
+      return;
+    }
+    byText.set(key, n);
+    result.push(n);
+  };
+
+  defaults.forEach((n, i) => addUnique(n, i));
+  const extra = Array.isArray(remoteNotes) ? remoteNotes : [];
+  extra.forEach((n, i) => addUnique(n, i + defaults.length));
+
+  loveJarNotes = result;
+  const validIds = new Set(loveJarNotes.map((n) => n.id));
+  loveJarPool = loveJarPool.filter((id) => validIds.has(id));
+  if (!loveJarPool.length) {
+    loveJarPool = loveJarNotes.map((n) => n.id);
+  }
+  saveJarPool();
+  updateJarUi();
+}
+
+function drawPixelLoveJar() {
+  const ctx = jarPixelCtx;
+  const w = jarPixelCanvas.width;
+  const h = jarPixelCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.imageSmoothingEnabled = false;
+
+  // Cork stopper
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(24, 4, 20, 7);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(26, 5, 16, 4);
+
+  // Jar rim
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(19, 11, 30, 4);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(21, 12, 26, 2);
+
+  // Glass outline & interior
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+  ctx.fillRect(12, 17, 44, 50);
+  ctx.fillRect(15, 15, 38, 2);
+  ctx.fillRect(15, 67, 38, 2);
+  ctx.fillStyle = 'rgba(20, 20, 30, 0.85)';
+  ctx.fillRect(15, 18, 38, 48);
+
+  // Rolled colorful paper notes inside the jar
+  const visibleCount = Math.min(18, Math.max(4, loveJarNotes.length));
+  for (let i = 0; i < visibleCount; i++) {
+    const col = (loveJarNotes[i] && loveJarNotes[i].color) || JAR_COLORS[i % JAR_COLORS.length];
+    const row = Math.floor(i / 4);
+    const cIdx = i % 4;
+    const nx = 18 + cIdx * 8 + ((row % 2) * 2);
+    const ny = 58 - row * 8;
+    if (ny < 22) continue;
+    ctx.fillStyle = col;
+    ctx.fillRect(nx, ny, 7, 5);
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    ctx.fillRect(nx + 1, ny + 1, 5, 1);
+  }
+
+  // Glass highlights
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.fillRect(17, 21, 2, 34);
+  ctx.fillRect(19, 21, 1, 12);
+  ctx.fillStyle = 'rgba(244, 114, 182, 0.75)';
+  ctx.fillRect(46, 23, 3, 2);
+  ctx.fillRect(45, 25, 5, 2);
+  ctx.fillRect(46, 27, 3, 2);
+  ctx.fillRect(47, 29, 1, 1);
+}
+
+function renderJarNoteCard() {
+  if (!currentJarNote) {
+    jarNoteCard.style.borderLeftColor = '#f472b6';
+    jarNoteTextEl.textContent = 'Нажми «Вытянуть записку», чтобы достать тёплую причину из баночки~';
+    jarNoteAuthorEl.textContent = `Записок в баночке: ${loveJarNotes.length}`;
+    jarFavToggleBtn.textContent = '☆ В избранное';
+    return;
+  }
+  jarNoteCard.style.borderLeftColor = currentJarNote.color || '#f472b6';
+  jarNoteTextEl.textContent = currentJarNote.text;
+  jarNoteAuthorEl.textContent = `От: ${currentJarNote.author || 'Миша'}`;
+  const isFav = loveJarFavIds.has(currentJarNote.id);
+  jarFavToggleBtn.textContent = isFav ? '★ В избранном' : '☆ В избранное';
+}
+
+function renderJarFavList() {
+  jarFavListEl.innerHTML = '';
+  const favNotes = loveJarNotes.filter((n) => loveJarFavIds.has(n.id));
+  if (!favNotes.length) {
+    const empty = document.createElement('div');
+    empty.className = 'muted';
+    empty.textContent = 'Пока нет избранных записок - нажми «☆ В избранное» на любой понравившейся!';
+    jarFavListEl.appendChild(empty);
+    return;
+  }
+  favNotes.forEach((n) => {
+    const item = document.createElement('div');
+    item.className = 'jar-fav-item';
+    item.style.borderLeftColor = n.color || '#f472b6';
+    const txt = document.createElement('div');
+    txt.textContent = n.text;
+    const meta = document.createElement('div');
+    meta.className = 'muted';
+    meta.style.marginTop = '4px';
+    meta.style.fontSize = '11.5px';
+    meta.textContent = `От: ${n.author || 'Миша'}`;
+    item.appendChild(txt);
+    item.appendChild(meta);
+    jarFavListEl.appendChild(item);
+  });
+}
+
+function updateJarUi() {
+  const favCount = loveJarNotes.filter((n) => loveJarFavIds.has(n.id)).length;
+  const remaining = loveJarPool.length;
+  jarCountBadgeEl.textContent = `${loveJarNotes.length} записок • осталось ${remaining}`;
+  jarFavFilterBtn.textContent = jarShowFavs ? '← К баночке' : `★ Избранное (${favCount})`;
+  jarMainView.classList.toggle('hidden', jarShowFavs);
+  jarFavView.classList.toggle('hidden', !jarShowFavs);
+  drawPixelLoveJar();
+  renderJarNoteCard();
+  if (jarShowFavs) renderJarFavList();
+}
+
+function pullLoveJarNote() {
+  if (!loveJarNotes.length) mergeLoveJarNotes(loadCachedExtraNotes());
+  if (!loveJarNotes.length) return;
+  if (!loveJarPool.length) {
+    loveJarPool = loveJarNotes.map((n) => n.id);
+    showToast('Все записки прокрутились - новый круг!');
+  }
+  const idx = Math.floor(Math.random() * loveJarPool.length);
+  const pickedId = loveJarPool.splice(idx, 1)[0];
+  saveJarPool();
+  const found = loveJarNotes.find((n) => n.id === pickedId) || loveJarNotes[0];
+  currentJarNote = found;
+  jarShowFavs = false;
+  updateJarUi();
+  spawnHearts(foxState.x + 72, foxState.y + 30, 8);
+}
+
+function handleLoveJarSync(p) {
+  if (!p || (p.secret && p.secret !== cfg.secret)) return;
+  const ts = Number(p.updated_ts || 0);
+  if (Array.isArray(p.notes)) {
+    if (p.authoritative || ts >= loveJarUpdatedTs) {
+      if (ts > 0) loveJarUpdatedTs = Math.max(loveJarUpdatedTs, ts);
+      try { localStorage.setItem(STORAGE_KEYS.loveJarAuth, '1'); } catch (_) {}
+      saveExtraJarNotes(p.notes);
+      applyAuthoritativeJarNotes(p.notes);
+    }
+    return;
+  }
+  const cached = loadCachedExtraNotes();
+  let incoming = [];
+  if (p.note && typeof p.note === 'object') {
+    incoming = cached.concat([p.note]);
+    saveExtraJarNotes(incoming);
+  } else if (p.text) {
+    incoming = cached.concat([{ id: p.id, text: p.text, author: p.author || 'Миша', color: p.color, created_ts: Date.now() / 1000 }]);
+    saveExtraJarNotes(incoming);
+  } else {
+    return;
+  }
+  mergeLoveJarNotes(incoming);
+}
+
+function handleLoveJarPayload(p) {
+  return handleLoveJarSync(p);
+}
+
+try {
+  const savedPool = JSON.parse(localStorage.getItem(STORAGE_KEYS.loveJarPool) || '[]');
+  if (Array.isArray(savedPool)) loveJarPool = savedPool.map(String);
+} catch (_) {}
+if (localStorage.getItem(STORAGE_KEYS.loveJarAuth) === '1') {
+  applyAuthoritativeJarNotes(loadCachedExtraNotes());
+} else {
+  mergeLoveJarNotes(loadCachedExtraNotes());
+}
+
+document.getElementById('love-jar-btn').onclick = () => {
+  jarShowFavs = false;
+  updateJarUi();
+  jarOverlay.classList.remove('hidden');
+};
+document.getElementById('jarCloseBtn').onclick = () => jarOverlay.classList.add('hidden');
+jarOverlay.addEventListener('click', (e) => {
+  if (e.target === jarOverlay) jarOverlay.classList.add('hidden');
+});
+document.getElementById('jarPullBtn').onclick = pullLoveJarNote;
+jarPixelCanvas.onclick = pullLoveJarNote;
+jarFavToggleBtn.onclick = () => {
+  if (!currentJarNote) {
+    pullLoveJarNote();
+    return;
+  }
+  if (loveJarFavIds.has(currentJarNote.id)) {
+    loveJarFavIds.delete(currentJarNote.id);
+    showToast('Убрано из избранного');
+  } else {
+    loveJarFavIds.add(currentJarNote.id);
+    showToast('Сохранено в избранное ★');
+  }
+  saveJarFavs();
+  updateJarUi();
+};
+jarFavFilterBtn.onclick = () => {
+  jarShowFavs = !jarShowFavs;
+  updateJarUi();
+};
+
+// ================= Crocodile Mini-Game (Крокодил) =================
+const crocScoreEl = document.getElementById('croc-score');
+const crocStatusEl = document.getElementById('croc-status');
+const crocWordBox = document.getElementById('croc-word-box');
+const crocRoleLine = document.getElementById('croc-role-line');
+const crocMaskLine = document.getElementById('croc-mask-line');
+const crocMishaBox = document.getElementById('croc-misha-box');
+const crocPreviewCanvas = document.getElementById('crocPreviewCanvas');
+const crocPreviewCtx = crocPreviewCanvas.getContext('2d');
+const crocGuessInput = document.getElementById('croc-guess-input');
+const crocPickBtn = document.getElementById('croc-pick-btn');
+const crocNewWordBtn = document.getElementById('croc-new-word-btn');
+const crocHeartsLayer = document.getElementById('crocHeartsLayer');
+
+const crocState = {
+  active: false,
+  roundSolved: false,
+  drawer: '',
+  secretWord: '',
+  category: '',
+  mask: '',
+  lastWord: '',
+  scoreAmalia: 0,
+  scoreMisha: 0
+};
+
+function normalizeCrocGuess(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[^a-zа-я0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function makeCrocMask(word) {
+  const clean = String(word || '').trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  const maskedParts = parts.map((p) => Array.from(p).filter((ch) => /[a-zа-яё0-9]/i.test(ch)).map(() => '_').join(' ')).filter(Boolean);
+  const lettersCount = clean.replace(/[^a-zа-яё0-9]/gi, '').length;
+  const mod10 = lettersCount % 10;
+  const mod100 = lettersCount % 100;
+  let unit = 'букв';
+  if (mod10 === 1 && mod100 !== 11) unit = 'буква';
+  else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) unit = 'буквы';
+  return `${maskedParts.join('   ')} (${lettersCount} ${unit})`;
+}
+
+function updateCrocScore() {
+  crocScoreEl.textContent = `Амалия ${crocState.scoreAmalia} : ${crocState.scoreMisha} Миша`;
+}
+
+function celebrateCrocHearts(msg) {
+  if (msg) showToast(msg);
+  setFoxAnim('happy', 4000, msg || 'Ура! Слово угадано!');
+  spawnHearts(foxState.x + 72, foxState.y + 24, 16);
+  crocHeartsLayer.innerHTML = '';
+  crocHeartsLayer.classList.remove('hidden');
+  for (let i = 0; i < 16; i++) {
+    const el = document.createElement('span');
+    el.className = 'croc-heart-float';
+    el.textContent = i % 3 === 0 ? '💖' : '❤';
+    el.style.left = `${8 + Math.random() * 84}%`;
+    el.style.bottom = `${8 + Math.random() * 28}%`;
+    el.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
+    crocHeartsLayer.appendChild(el);
+  }
+  setTimeout(() => {
+    crocHeartsLayer.classList.add('hidden');
+    crocHeartsLayer.innerHTML = '';
+  }, 2400);
+}
+
+function pickCrocWord() {
+  if (!Array.isArray(CROCODILE_WORDS) || !CROCODILE_WORDS.length) {
+    showToast('Словарь Крокодила пока пуст');
+    return;
+  }
+  const pool = CROCODILE_WORDS.filter((w) => w.word !== crocState.lastWord);
+  const src = pool.length ? pool : CROCODILE_WORDS;
+  const picked = src[Math.floor(Math.random() * src.length)];
+  const word = String(picked.word || '').trim();
+  const category = String(picked.category || '').trim();
+  const mask = makeCrocMask(word);
+
+  crocState.active = true;
+  crocState.roundSolved = false;
+  crocState.drawer = 'Амалия';
+  crocState.secretWord = word;
+  crocState.category = category;
+  crocState.mask = mask;
+  crocState.lastWord = word;
+
+  crocWordBox.classList.remove('hidden');
+  crocMishaBox.classList.add('hidden');
+  crocNewWordBtn.classList.remove('hidden');
+  crocRoleLine.textContent = `Твоё слово: ${word.toUpperCase()}${category ? ' • ' + category : ''}`;
+  crocMaskLine.textContent = mask;
+  crocStatusEl.textContent = 'Нарисуй это слово на холсте и нажми «Отправить как ход (Крокодил)»!';
+
+  publishOut({
+    type: 'crocodile',
+    action: 'start_round',
+    mask,
+    category,
+    drawer: 'Амалия'
+  });
+}
+
+crocPickBtn.onclick = pickCrocWord;
+crocNewWordBtn.onclick = pickCrocWord;
+
+document.getElementById('croc-send-stroke-btn').onclick = () => {
+  if (!strokes.length) {
+    showToast('Сначала нарисуй штрих на холсте!');
+    return;
+  }
+  const payloadStrokes = decimateStrokes(strokes);
+  if (publishOut({
+    type: 'crocodile',
+    action: 'stroke_update',
+    strokes: payloadStrokes,
+    drawer: 'Амалия'
+  })) {
+    showToast('Ход отправлен в Крокодил!');
+  }
+};
+
+function sendCrocGuess() {
+  const guess = crocGuessInput.value.trim();
+  if (!guess) return;
+  crocGuessInput.value = '';
+  if (publishOut({
+    type: 'crocodile',
+    action: 'guess',
+    text: guess,
+    guesser: 'Амалия'
+  })) {
+    crocStatusEl.textContent = `Твоя догадка: «${guess}»`;
+  }
+}
+
+document.getElementById('croc-guess-btn').onclick = sendCrocGuess;
+crocGuessInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendCrocGuess();
+});
+
+function handleCrocodileEvent(ev) {
+  if (!ev || typeof ev !== 'object') return;
+  const action = String(ev.action || '').trim().toLowerCase();
+  const drawer = String(ev.drawer || '').trim();
+
+  if (action === 'start_round') {
+    if (drawer === 'Амалия') return;
+    crocState.active = true;
+    crocState.roundSolved = false;
+    crocState.drawer = drawer || 'Миша';
+    crocState.secretWord = '';
+    crocState.category = String(ev.category || '').trim();
+    crocState.mask = String(ev.mask || '').trim();
+
+    crocWordBox.classList.remove('hidden');
+    crocMishaBox.classList.remove('hidden');
+    crocNewWordBtn.classList.add('hidden');
+    crocRoleLine.textContent = `Рисует ${crocState.drawer}${crocState.category ? ' • ' + crocState.category : ''}`;
+    crocMaskLine.textContent = crocState.mask || '_ _ _ _';
+    crocStatusEl.textContent = 'Миша загадал слово! Попробуй угадать по рисунку:';
+    renderNormalizedStrokes(crocPreviewCtx, crocPreviewCanvas.width, crocPreviewCanvas.height, []);
+    showToast('Миша загадал слово в Крокодиле!');
+  } else if (action === 'stroke_update') {
+    if (drawer === 'Амалия') return;
+    const st = Array.isArray(ev.strokes) ? ev.strokes : [];
+    if (st.length) {
+      crocWordBox.classList.remove('hidden');
+      crocMishaBox.classList.remove('hidden');
+      if (!crocState.drawer || crocState.drawer === 'Амалия') {
+        crocState.drawer = drawer || 'Миша';
+        crocRoleLine.textContent = `Рисует ${crocState.drawer}`;
+      }
+      renderNormalizedStrokes(crocPreviewCtx, crocPreviewCanvas.width, crocPreviewCanvas.height, st);
+      crocStatusEl.textContent = 'Миша обновил рисунок - угадывай!';
+    }
+  } else if (action === 'guess') {
+    const guessTxt = String(ev.text || '').trim();
+    if (!guessTxt) return;
+    if (crocState.drawer === 'Амалия' && crocState.secretWord && !crocState.roundSolved) {
+      crocStatusEl.textContent = `Миша думает: «${guessTxt}»`;
+      if (normalizeCrocGuess(guessTxt) === normalizeCrocGuess(crocState.secretWord)) {
+        crocState.roundSolved = true;
+        crocState.active = false;
+        crocState.scoreMisha += 1;
+        updateCrocScore();
+        celebrateCrocHearts(`Миша угадал слово «${crocState.secretWord}»!`);
+        crocStatusEl.textContent = `Миша угадал! Слово: «${crocState.secretWord}»`;
+        publishOut({
+          type: 'crocodile',
+          action: 'correct_guess',
+          word: crocState.secretWord,
+          winner: 'Миша',
+          drawer: 'Амалия'
+        });
+      }
+    }
+  } else if (action === 'correct_guess') {
+    const word = String(ev.word || crocState.secretWord || '').trim();
+    const winner = String(ev.winner || '').trim();
+    if (!crocState.roundSolved) {
+      crocState.roundSolved = true;
+      crocState.active = false;
+      if (winner.toLowerCase().includes('амали')) {
+        crocState.scoreAmalia += 1;
+      } else if (winner.toLowerCase().includes('миш')) {
+        crocState.scoreMisha += 1;
+      }
+      updateCrocScore();
+      const winMsg = winner ? `${winner} угадал(а) слово${word ? ' «' + word + '»' : ''}!` : 'Слово угадано!';
+      celebrateCrocHearts(winMsg);
+    }
+    if (word) crocMaskLine.textContent = word.toUpperCase();
+    crocStatusEl.textContent = winner ? `Победа: ${winner}${word ? ' (' + word + ')' : ''}!` : 'Раунд завершён!';
+  } else if (action === 'give_up') {
+    crocState.active = false;
+    crocState.roundSolved = true;
+    const word = String(ev.word || '').trim();
+    if (word) crocMaskLine.textContent = word.toUpperCase();
+    crocStatusEl.textContent = word ? `Раунд завершён. Было загадано: «${word}»` : 'Раунд завершён.';
+  }
+}
+
+function handlePresencePayload(p) {
+  if (!p || (p.secret && p.secret !== cfg.secret)) return;
+  const line = document.getElementById('pc-status-line');
+  line.textContent = p.online ? 'ПК Ави: в сети' : 'ПК Ави: не в сети (можно общаться напрямую)';
+}
+
+function handleMqttJson(topic, s) {
+  if (!s || typeof s !== 'object') return;
+  if (s.secret !== cfg.secret) return;
+  if (topic.endsWith('/love_jar')) {
+    handleLoveJarSync(s);
+    return;
+  }
+  if (topic.endsWith('/playlist')) {
+    handlePlaylistPayload(s);
+    return;
+  }
+  if (topic.endsWith('/presence')) {
+    handlePresencePayload(s);
+    return;
+  }
+
+  const dedup = `${s.ts || ''}_${s.type || ''}_${s.action || ''}_${s.origin || ''}`;
+  if (s.ts && seenKeys.has(dedup)) return;
+  if (s.ts) seenKeys.add(dedup);
+
+  if (topic.endsWith('/cmd')) {
+    const t = String(s.type || '').toLowerCase();
+    if (t === 'say') {
+      const txt = String(s.text || '').trim();
+      if (txt) {
+        appendChat('them', 'Миша (через Ави)', txt);
+        setFoxAnim('happy', 4000, txt);
+      }
+    } else if (t === 'love') {
+      const txt = String(s.text || '').trim() || 'Миша очень тебя любит, ты лучик света!';
+      appendChat('them', 'Миша', txt, 'love');
+      setFoxAnim('happy', 4200, txt);
+      spawnHearts(foxState.x + 72, foxState.y + 24, 10);
+    } else if (t === 'kiss') {
+      const txt = String(s.text || '').trim();
+      appendChat('them', 'Миша', txt ? `Поцелуй: ${txt}` : 'Миша поцеловал экран!', 'love');
+      showKissOverlay(txt);
+    } else if (t === 'drawing') {
+      playAnimatedDrawing(s.strokes || [], s.caption || '');
+    } else if (t === 'music_play_track') {
+      const tr = normalizeTrack(s.track || s);
+      if (tr) {
+        playPreviewTrack(tr);
+        showToast(`Миша включил: ${tr.title}`);
+      }
+    } else if (t === 'music_control') {
+      const act = String(s.action || '').toLowerCase();
+      if (act === 'stop') {
+        sharedAudio.pause();
+        sharedAudio.currentTime = 0;
+      } else if (act === 'pause') {
+        sharedAudio.pause();
+      } else if (act === 'play' || act === 'resume') {
+        sharedAudio.play().catch(() => {});
+      } else if (act === 'toggle') {
+        if (sharedAudio.paused) sharedAudio.play().catch(() => {});
+        else sharedAudio.pause();
+      }
+    } else if (t === 'birthday_celebration') {
+      showBirthdayOverlay();
+    } else if (t === 'dachshund') {
+      handleCompanionCmd(s);
+    } else if (t === 'crocodile') {
+      handleCrocodileEvent(s);
+    } else if (t === 'love_jar' || t === 'love_jar_add') {
+      handleLoveJarSync(s);
+    }
+  } else if (topic.endsWith('/out')) {
+    if (s.origin === 'mobile_amalia') return;
+    if (s.type === 'chat_log') {
+      if (s.amalia) appendChat('me', 'Амалия (ПК)', s.amalia);
+      if (s.avi) appendChat('them', 'Ави', s.avi);
+    } else if (s.type === 'crocodile') {
+      handleCrocodileEvent(s);
+    } else if (s.type === 'love_jar') {
+      handleLoveJarSync(s);
+    } else if (s.type === 'birthday_celebration' || (s.type === 'dachshund' && String(s.action || '').toLowerCase() === 'birthday_celebration')) {
+      showBirthdayOverlay();
+    } else if (s.type === 'sync_data' && Array.isArray(s.recent)) {
+      s.recent.forEach((ev) => {
+        if (ev.type === 'chat_log') {
+          if (ev.amalia) appendChat('me', 'Амалия (ПК)', ev.amalia);
+          if (ev.avi) appendChat('them', 'Ави', ev.avi);
+        }
+      });
+    }
+  }
+}
+
+function setConnPill(state, text) {
+  connPill.textContent = text;
+  connPill.className = 'status-pill' + (state ? ' ' + state : '');
+}
+
+function cleanupTimers() {
+  if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+}
+
+function connectRelay() {
+  cleanupTimers();
+  if (ws) {
+    try { ws.onclose = null; ws.close(); } catch (_) {}
+    ws = null;
+  }
+  mqttReady = false;
+  rxBuf = new Uint8Array(0);
+  if (!cfg.room || !cfg.secret) return;
+
+  setConnPill('', 'Подключение...');
+  const cid = 'avi_mob_' + Math.random().toString(16).slice(2, 10);
+  try {
+    ws = new WebSocket(cfg.server || DEFAULT_SERVER, 'mqtt');
+  } catch (_) {
+    setConnPill('warn', 'Ошибка релея');
+    return;
+  }
+  ws.binaryType = 'arraybuffer';
+
+  ws.onopen = () => {
+    ws.send(mqttConnect(cid));
+  };
+
+  ws.onmessage = (ev) => {
+    const chunk = new Uint8Array(ev.data);
+    rxBuf = concatBytes(rxBuf, chunk);
+    const decoded = decodeMqttPackets(rxBuf);
+    rxBuf = decoded.rest;
+    for (const pkt of decoded.packets) {
+      if (pkt.type === 2 && !mqttReady) {
+        mqttReady = true;
+        setConnPill('on', 'На связи');
+        const r = cleanRoom();
+        ws.send(mqttSubscribe(1, `avi/${r}/cmd`));
+        ws.send(mqttSubscribe(2, `avi/${r}/out`));
+        ws.send(mqttSubscribe(3, `avi/${r}/love_jar`));
+        ws.send(mqttSubscribe(4, `avi/${r}/playlist`));
+        ws.send(mqttSubscribe(5, `avi/${r}/presence`));
+        pingTimer = setInterval(() => {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(new Uint8Array([0xc0, 0x00]));
+          }
+        }, 25000);
+      } else if (pkt.type === 3) {
+        const b = pkt.body;
+        if (b.length < 2) continue;
+        const tlen = (b[0] << 8) | b[1];
+        let pos = 2 + tlen;
+        if (pos > b.length) continue;
+        const topic = td.decode(b.slice(2, pos));
+        const qos = (pkt.flags >> 1) & 3;
+        if (qos > 0) pos += 2;
+        if (pos > b.length) continue;
+        try {
+          const payload = JSON.parse(td.decode(b.slice(pos)));
+          handleMqttJson(topic, payload);
+        } catch (_) {}
+      }
+    }
+  };
+
+  const scheduleReconnect = () => {
+    cleanupTimers();
+    mqttReady = false;
+    setConnPill('warn', 'Переподключение...');
+    reconnectTimer = setTimeout(connectRelay, 2500);
+  };
+  ws.onclose = scheduleReconnect;
+  ws.onerror = () => { try { ws.close(); } catch (_) {} };
+}
+
+// Settings & Pairing UI
+const settingsModal = document.getElementById('settingsModal');
+connPill.onclick = () => {
+  document.getElementById('set-room').value = cfg.room;
+  document.getElementById('set-secret').value = cfg.secret;
+  document.getElementById('set-server').value = cfg.server;
+  settingsModal.classList.remove('hidden');
+};
+document.getElementById('set-cancel-btn').onclick = () => settingsModal.classList.add('hidden');
+document.getElementById('set-save-btn').onclick = () => {
+  cfg.room = document.getElementById('set-room').value.trim();
+  cfg.secret = document.getElementById('set-secret').value.trim();
+  cfg.server = document.getElementById('set-server').value.trim() || DEFAULT_SERVER;
+  localStorage.setItem(STORAGE_KEYS.room, cfg.room);
+  localStorage.setItem(STORAGE_KEYS.secret, cfg.secret);
+  localStorage.setItem(STORAGE_KEYS.server, cfg.server);
+  settingsModal.classList.add('hidden');
+  connectRelay();
+};
+
+document.getElementById('pair-save-btn').onclick = () => {
+  const r = document.getElementById('pair-room').value.trim();
+  const s = document.getElementById('pair-secret').value.trim();
+  const srv = document.getElementById('pair-server').value.trim() || DEFAULT_SERVER;
+  if (!r || !s) {
+    showToast('Введи код комнаты и секретный ключ');
+    return;
+  }
+  cfg.room = r;
+  cfg.secret = s;
+  cfg.server = srv;
+  localStorage.setItem(STORAGE_KEYS.room, r);
+  localStorage.setItem(STORAGE_KEYS.secret, s);
+  localStorage.setItem(STORAGE_KEYS.server, srv);
+  bootApp();
+};
+
+// ================= Birthday Celebration Overlay (03.12.2026 MSK) =================
+const bdayOverlay = document.getElementById('bday-overlay');
+const bdayConfettiCanvas = document.getElementById('bdayConfettiCanvas');
+const bdayCakeCanvas = document.getElementById('bdayCakeCanvas');
+const bdayBlowBtn = document.getElementById('bdayBlowBtn');
+const bdayCloseBtn = document.getElementById('bdayCloseBtn');
+let bdayAnimId = null;
+let bdayCandlesLit = true;
+let bdayParticles = [];
+
+function isMishaBirthdayMsk() {
+  const msk = new Date(Date.now() + 3 * 3600 * 1000);
+  return msk.getUTCFullYear() === 2026 && (msk.getUTCMonth() + 1) === 12 && msk.getUTCDate() === 3;
+}
+
+function drawBdayCake(sec) {
+  if (!bdayCakeCanvas) return;
+  const ctx = bdayCakeCanvas.getContext('2d');
+  if (!ctx) return;
+  const w = bdayCakeCanvas.width;
+  const h = bdayCakeCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.imageSmoothingEnabled = false;
+
+  // Plate
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(10, 60, 60, 4);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(14, 64, 52, 2);
+
+  // Bottom tier
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(16, 44, 48, 16);
+  ctx.fillStyle = '#f472b6';
+  ctx.fillRect(16, 42, 48, 5);
+  ctx.fillRect(20, 47, 5, 3);
+  ctx.fillRect(34, 47, 6, 4);
+  ctx.fillRect(50, 47, 5, 3);
+
+  // Top tier
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(24, 28, 32, 14);
+  ctx.fillStyle = '#fbcfe8';
+  ctx.fillRect(24, 26, 32, 4);
+  ctx.fillRect(28, 30, 4, 3);
+  ctx.fillRect(42, 30, 5, 3);
+
+  // Sprinkles
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillRect(28, 27, 2, 2);
+  ctx.fillRect(46, 27, 2, 2);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(36, 28, 2, 2);
+  ctx.fillRect(26, 43, 2, 2);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(48, 43, 2, 2);
+
+  // 3 Candles
+  const xs = [29, 39, 49];
+  xs.forEach((cx, idx) => {
+    ctx.fillStyle = idx === 1 ? '#38bdf8' : '#fef08a';
+    ctx.fillRect(cx, 16, 3, 10);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(cx + 1, 14, 1, 2);
+    if (bdayCandlesLit) {
+      const flick = Math.round(Math.sin(sec * 11 + idx * 2));
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(cx, 9 + flick, 3, 5);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(cx + 1, 10 + flick, 1, 3);
+    } else {
+      const drift = Math.round(Math.sin(sec * 4 + idx) * 2);
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
+      ctx.fillRect(cx + 1 + drift, 8, 2, 3);
+      ctx.fillRect(cx + drift, 4, 2, 2);
+    }
+  });
+}
+
+function tickBdayOverlay(ts) {
+  if (!bdayOverlay || bdayOverlay.classList.contains('hidden')) {
+    bdayAnimId = null;
+    return;
+  }
+  const sec = ts / 1000;
+  drawBdayCake(sec);
+  if (bdayConfettiCanvas) {
+    const ctx = bdayConfettiCanvas.getContext('2d');
+    const w = bdayConfettiCanvas.width = window.innerWidth || 390;
+    const h = bdayConfettiCanvas.height = window.innerHeight || 844;
+    if (ctx) {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of bdayParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+        if (p.x < -10) p.x = w + 8;
+        if (p.x > w + 10) p.x = -8;
+        ctx.fillStyle = p.col;
+        ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+      }
+    }
+  }
+  bdayAnimId = requestAnimationFrame(tickBdayOverlay);
+}
+
+function showBirthdayOverlay() {
+  if (!bdayOverlay) return;
+  bdayCandlesLit = true;
+  if (bdayBlowBtn) bdayBlowBtn.textContent = 'Задуть свечи';
+  const cols = ['#fbbf24', '#f472b6', '#e57a35', '#4ade80', '#38bdf8', '#c084fc'];
+  const w = window.innerWidth || 390;
+  const h = window.innerHeight || 844;
+  bdayParticles = Array.from({ length: 54 }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    vx: (Math.random() - 0.5) * 1.4,
+    vy: 1.4 + Math.random() * 2.2,
+    size: 5 + Math.random() * 5,
+    col: cols[Math.floor(Math.random() * cols.length)]
+  }));
+  bdayOverlay.classList.remove('hidden');
+  if (bdayAnimId) cancelAnimationFrame(bdayAnimId);
+  bdayAnimId = requestAnimationFrame(tickBdayOverlay);
+}
+
+function closeBirthdayOverlay() {
+  if (bdayOverlay) bdayOverlay.classList.add('hidden');
+  if (bdayAnimId) {
+    cancelAnimationFrame(bdayAnimId);
+    bdayAnimId = null;
+  }
+}
+
+if (bdayBlowBtn) {
+  bdayBlowBtn.onclick = () => {
+    bdayCandlesLit = !bdayCandlesLit;
+    bdayBlowBtn.textContent = bdayCandlesLit ? 'Задуть свечи' : 'Зажечь снова';
+    if (!bdayCandlesLit) {
+      showToast('Желание загадано! С Днём Рождения, Миша!');
+      spawnHearts(foxState.x + 72, foxState.y + 24, 14);
+    }
+  };
+}
+if (bdayCloseBtn) bdayCloseBtn.onclick = closeBirthdayOverlay;
+if (bdayOverlay) {
+  bdayOverlay.addEventListener('click', (e) => {
+    if (e.target === bdayOverlay) closeBirthdayOverlay();
+  });
+}
+
+function checkAutoBirthdayMsk() {
+  if (isMishaBirthdayMsk() && localStorage.getItem(STORAGE_KEYS.bdaySeen) !== '1') {
+    try { localStorage.setItem(STORAGE_KEYS.bdaySeen, '1'); } catch (_) {}
+    showBirthdayOverlay();
+  }
+}
+
+function bootApp() {
+  if (!cfg.room || !cfg.secret) {
+    pairingView.classList.remove('hidden');
+    appView.classList.add('hidden');
+    return;
+  }
+  pairingView.classList.add('hidden');
+  appView.classList.remove('hidden');
+  connectRelay();
+  checkAutoBirthdayMsk();
+}
+
+setInterval(checkAutoBirthdayMsk, 5000);
+bootApp();
+</script>
+</body>
+</html>
