@@ -1,0 +1,6 @@
+{
+  "version": "4.3.0",
+  "download_url": "https://raw.githubusercontent.com/KusokOvcharky/Avi/updates/avi_update_4.3.0.zip",
+  "sha256": "99e48696de7cd94d63b12ad4ce0788eeae9ab2ebdad194f89bd27e01bb8e4759",
+  "notes": "Обновление Ави v4.3.0: новый уровень сложности в шахматах 'Максимум (3200+ Elo)' на движке Stockfish 19 и быстрый реал-тайм транспорт."
+}
